@@ -16,10 +16,20 @@ namespace TagsCloudVisualization
         public Rectangle FindPosition(
             Size size,
             List<Rectangle> placed,
-            ISpiral spiral,
-            Point center)
+            ISpiral spiral)
         {
-            throw new NotImplementedException();
+            foreach(var point in spiral.GetPoints().Take(maxSpiralSteps))
+            {
+                var current = new Rectangle(
+                    point.X - size.Width / 2,
+                    point.Y - size.Height / 2,
+                    size.Width, size.Height);
+
+                if (!placed.Any(r => r.IntersectsWith(current)))
+                    return current;
+            }
+
+            throw new ArgumentOutOfRangeException($"За {maxSpiralSteps} не было найдено места для следующего прямоугольника");
         }
 
 

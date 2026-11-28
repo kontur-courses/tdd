@@ -4,7 +4,7 @@ using TagsCloudVisualization;
 
 namespace TagsCloudVisualizationTest
 {
-    public class TagsCloudVisualizationTest
+    public partial class TagsCloudVisualizationTest
     {
         private Point center = new(10, 20);
 
@@ -95,6 +95,129 @@ namespace TagsCloudVisualizationTest
             var dy = a.Y - b.Y;
             return Math.Sqrt(dx * dx + dy * dy);
         }
-    }
 
+        [Test]
+        public void PutNextRectangle_FirstRectangle_IsCenteredAtCloudCenter()
+        {
+            var center = new Point(100, 100);
+            var layouter = new CircularCloudLayouter(center);
+
+            var rectangle = layouter.PutNextRectangle(new Size(20, 10));
+
+            rectangle.Should().Be(new Rectangle(90, 95, 20, 10));
+        }
+
+        [Test]
+        public void PutNextRectangle_ReturnsRectangleOfRequestedSize()
+        {
+            var layouter = new CircularCloudLayouter(new Point(0, 0));
+            var requestedSize = new Size(30, 12);
+
+            var rectangle = layouter.PutNextRectangle(requestedSize);
+
+            rectangle.Size.Should().Be(requestedSize);
+        }
+
+        [Test]
+        public void PutNextRectangle_SecondRectangle_DoesNotIntersectFirst()
+        {
+            var layouter = new CircularCloudLayouter(new Point(0, 0));
+            var size = new Size(20, 10);
+            var first = layouter.PutNextRectangle(size);
+
+            var second = layouter.PutNextRectangle(size);
+
+            second.IntersectsWith(first).Should().BeFalse();
+        }
+
+        [Test]
+        public void FindPosition_EmptyCloud_CentersRectangleAtFirstSpiralPoint()
+        {
+            var strategy = new PlacementStrategy();
+            var placed = new List<Rectangle>();
+            var spiral = new FakeSpiral(new Point(100, 100));
+
+            var position = strategy.FindPosition(new Size(20, 10), placed, spiral);
+
+            position.Should().Be(new Rectangle(90, 95, 20, 10));
+        }
+
+        [Test]
+        public void FindPosition_OddSize_RoundsLocationTowardsZeroOfHalfSize()
+        {
+            var strategy = new PlacementStrategy();
+            var placed = new List<Rectangle>();
+            var spiral = new FakeSpiral(new Point(10, 10));
+
+            var position = strategy.FindPosition(new Size(5, 3), placed, spiral);
+
+            position.Should().Be(new Rectangle(8, 9, 5, 3));
+        }
+
+        [Test]
+        public void FindPosition_FirstPointIsOccupied_ReturnsNextFreePoint()
+        {
+            var strategy = new PlacementStrategy();
+            var placed = new List<Rectangle> { new(-10, -10, 20, 20) };
+            var occupiedPoint = new Point(0, 0);
+            var freePoint = new Point(100, 0);
+            var spiral = new FakeSpiral(occupiedPoint, freePoint);
+
+            var position = strategy.FindPosition(new Size(10, 10), placed, spiral);
+
+            position.Should().Be(new Rectangle(95, -5, 10, 10));
+        }
+
+        [Test]
+        public void FindPosition_RectangleOnlyTouchesPlacedOne_IsAllowed()
+        {
+            var strategy = new PlacementStrategy();
+            var placed = new List<Rectangle> { new(0, 0, 10, 10) };
+            var spiral = new FakeSpiral(new Point(14, 5), new Point(15, 5));
+
+            var position = strategy.FindPosition(new Size(10, 10), placed, spiral);
+
+            position.Should().Be(new Rectangle(10, 0, 10, 10));
+        }
+
+        [Test]
+        public void FindPosition_FreePointBeyondStepLimit_Throws()
+        {
+            var strategy = new PlacementStrategy(maxSpiralSteps: 2);
+            var placed = new List<Rectangle> { new(-10, -10, 20, 20) };
+            var spiral = new FakeSpiral(
+                new Point(0, 0),     
+                new Point(1, 1),     
+                new Point(100, 100)
+            );
+
+            Action find = () => strategy.FindPosition(new Size(10, 10), placed, spiral);
+
+            find.Should().Throw<InvalidOperationException>();
+        }
+
+        [Test]
+        public void FindPosition_DoesNotModifyPlacedRectangles()
+        {
+            var strategy = new PlacementStrategy();
+            var placed = new List<Rectangle> { new(-10, -10, 20, 20) };
+            var placedBefore = placed.ToList();
+            var spiral = new FakeSpiral(new Point(100, 100));
+
+            strategy.FindPosition(new Size(10, 10), placed, spiral);
+
+            placed.Should().Equal(placedBefore);
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void Constructor_NonPositiveMaxSpiralSteps_Throws(int maxSpiralSteps)
+        {
+            Action create = () => new PlacementStrategy(maxSpiralSteps);
+
+            create.Should().Throw<ArgumentOutOfRangeException>();
+        }
+    }
 }
+
+
