@@ -35,15 +35,11 @@ public class ArchimedSearchSpiral(Point spiralCenter) : ISearch
         }
     }
 
-    /// <summary>
-    /// Возвращает параметр <c>a</c> архимедовой спирали <c>r = a · θ</c>:
-    /// на сколько пикселей растёт радиус при повороте на 1 радиан
-    /// </summary>
-    /// <remarks>
-    /// Расстояние между соседними витками принято равным половине меньшей стороны прямоугольника.
+    /// <summary>Возвращает параметр <c>a</c> архимедовой спирали <c>r = a · θ</c>:
+    /// на сколько пикселей растёт радиус при повороте на 1 радиан</summary>
+    /// <remarks>Расстояние между соседними витками принято равным половине меньшей стороны прямоугольника.
     /// Так спираль достаточно плотная и не пропускает свободные места между уже размещёнными
-    /// прямоугольниками. Один виток занимает полный оборот в 2π радиан, поэтому <c>a = расстояние между витками / 2π</c>
-    /// </remarks>
+    /// прямоугольниками. Один виток занимает полный оборот в 2π радиан, поэтому <c>a = расстояние между витками / 2π</c></remarks>
     /// <param name="rectangleSize">Размер размещаемого прямоугольника</param>
     /// <returns>Прирост радиуса спирали (в пикселях) на один радиан</returns>
     private static double GetSpiralStretchingSpeed(Size rectangleSize)
@@ -52,14 +48,14 @@ public class ArchimedSearchSpiral(Point spiralCenter) : ISearch
         var radialGrowthPerRadian = turnSpacing / (2 * Math.PI);
         return radialGrowthPerRadian;
     }
-    
-    
-    
-    /// <summary>
-    /// Вычисляет значение в радианах, на которое поворачивается спираль.
-    /// </summary>
+
+
+    /// <summary>Вычисляет значение в радианах θ, на которое поворачивается спираль.</summary>
     /// <param name="radial">Текущий радиус спирали</param>
     /// <param name="radialGrowthPerRadian">Параметр в уравнении архимедовой спирали: r = a · θ</param>
+    /// <remarks>Длина дуги на радиан равна <c>√(a² + r²)</c>, поэтому у центра шаг по углу большой,
+    /// а на больших радиусах маленький. Чем больше <see cref="SearchStepPixels"/>, тем быстрее поиск,
+    /// но выше риск пропустить свободное место</remarks>
     /// <returns>Дельта угла, на которую совершается поворот</returns>
     private static double GetAngleStep(double radial, double radialGrowthPerRadian)
     {
