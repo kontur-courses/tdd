@@ -16,28 +16,35 @@ public class ArchimedSearchSpiral(Point spiralCenter) : ISearch
     {
         if (placedRectangles.Count == 0) return GetRectangleLeftTop(SpiralCenter, rectangleSize);
 
+        return GetSpiralPoints(rectangleSize).Select(spiralPoint => GetRectangleLeftTop(spiralPoint, rectangleSize))
+            .First(rectangleLeftTop =>
+                !IntersectsAny(new Rectangle(rectangleLeftTop, rectangleSize), placedRectangles));
+    }
+
+    private IEnumerable<PointF> GetSpiralPoints(Size rectangleSize)
+    {
         var turnSpacing = Math.Min(rectangleSize.Width, rectangleSize.Height) / 2.0;
         var radialGrowthPerRadian = turnSpacing / (2 * Math.PI);
         var angleRadians = Math.PI * 0;
 
-        var radial = radialGrowthPerRadian * angleRadians;
-        var spiralPoint = GetSpiralPoint(radial, angleRadians);
-
-        Point rectangleLeftTop;
-        do
+        while (true)
         {
-            rectangleLeftTop = GetRectangleLeftTop(spiralPoint, rectangleSize);
+            var radial = radialGrowthPerRadian * angleRadians;
+            yield return GetSpiralPoint(radial, angleRadians);
 
-            var deltaAngle = SearchStepPixels /
-                             Math.Sqrt(radialGrowthPerRadian * radialGrowthPerRadian + radial * radial);
-            angleRadians += deltaAngle;
-            radial = radialGrowthPerRadian * angleRadians;
-            spiralPoint = GetSpiralPoint(radial, angleRadians);
-        } while (placedRectangles.Any(r => r.IntersectsWith(new Rectangle(rectangleLeftTop, rectangleSize))));
-
-
-        return rectangleLeftTop;
+            angleRadians += GetAngleStep(radial, radialGrowthPerRadian);
+        }
     }
+
+    private static double GetAngleStep(double radial, double radialGrowthPerRadian)
+    {
+        var angleSpeed = Math.Sqrt(radialGrowthPerRadian * radialGrowthPerRadian + radial * radial);
+        return SearchStepPixels / angleSpeed;
+    }
+
+    private static bool IntersectsAny(Rectangle candidate, IReadOnlyList<Rectangle> placedRectangles) =>
+        placedRectangles.Any(r => r.IntersectsWith(candidate));
+
 
     private PointF GetSpiralPoint(double radial, double angle)
     {
