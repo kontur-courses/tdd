@@ -8,12 +8,12 @@ namespace TagsCloudVisualization.Tests;
 [TestFixture]
 public class CircularCloudLayouterTests
 {
-    [TestCase(0, 0, 1, 1)]
-    [TestCase(100, 200, 35, 8)]
-    public void CircularCloudLayouter_PlacesFirstRectangle(int x, int y, int width, int height)
+    [TestCase(0, 0, 1, 1, 0, 0)]
+    [TestCase(100, 200, 35, 8, 82, 196)]
+    public void CircularCloudLayouter_PlacesFirstRectangle(int centerX, int centerY, int width, int height, int expectedRectangleX, int expectedRectangleY)
     {
         //Arrange
-        var zeroCenter = new Point(x, y);
+        var zeroCenter = new Point(centerX, centerY);
         var layouter = new CircularCloudLayouter(zeroCenter);
         var size = new Size(width, height);
 
@@ -21,7 +21,7 @@ public class CircularCloudLayouterTests
         var rectangle = layouter.PutNextRectangle(size);
 
         //Assert
-        rectangle.Should().Be(new Rectangle(x, y, width, height));
+        rectangle.Should().Be(new Rectangle(expectedRectangleX, expectedRectangleY, width, height));
     }
 
 
