@@ -7,8 +7,6 @@ namespace TagsCloudVisualization.Abstractions
         public Rectangle FindPosition(
             Size size,
             List<Rectangle> placed,
-            ISpiral spiral,
-            Point center
-            );
+            ISpiral spiral);
     }
 }

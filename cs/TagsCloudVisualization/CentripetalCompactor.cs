@@ -1,5 +1,7 @@
 ﻿using System.Drawing;
 using TagsCloudVisualization.Abstractions;
+using TagsCloudVisualization.Extentions;
+
 namespace TagsCloudVisualization
 {
     public sealed class CentripetalCompactor : ICentripetalCompactor
@@ -18,7 +20,26 @@ namespace TagsCloudVisualization
             List<Rectangle> placed,
             Point center)
         {
-            throw new NotImplementedException();
+            var current = candidate;
+
+            for (var i = 0; i < maxIterations; i++)
+            {
+                var afterX = current.TryShift(placed, StepToward(center.X - current.CenterX()), 0);
+                var afterY = afterX.TryShift(placed, StepToward(center.Y - afterX.CenterY()), 0);
+
+                if (afterY == current)
+                    break;
+
+                current = afterY;
+            }
+
+            return current;
         }
+
+
+        private int StepToward(int distanceToCenter) =>
+           Math.Sign(distanceToCenter) * Math.Min(step, Math.Abs(distanceToCenter));
+
+
     }
 }
