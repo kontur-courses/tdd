@@ -25,7 +25,7 @@ namespace TagsCloudVisualization
             for (var i = 0; i < maxIterations; i++)
             {
                 var afterX = current.TryShift(placed, StepToward(center.X - current.CenterX()), 0);
-                var afterY = afterX.TryShift(placed, StepToward(center.Y - afterX.CenterY()), 0);
+                var afterY = afterX.TryShift(placed, 0 ,StepToward(center.Y - afterX.CenterY()));
 
                 if (afterY == current)
                     break;

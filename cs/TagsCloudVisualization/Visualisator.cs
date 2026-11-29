@@ -28,7 +28,6 @@ namespace TagsCloudVisualization
 
             var bounds = rectangles.Aggregate(Rectangle.Union);
             var bitmap = new Bitmap(bounds.Width + 2 * padding, bounds.Height + 2 * padding);
-            ы
             using var graphics = Graphics.FromImage(bitmap);
             graphics.Clear(BackgroundColor);
 

@@ -193,7 +193,7 @@ namespace TagsCloudVisualizationTest
 
             Action find = () => strategy.FindPosition(new Size(10, 10), placed, spiral);
 
-            find.Should().Throw<InvalidOperationException>();
+            find.Should().Throw<ArgumentOutOfRangeException>();
         }
 
         [Test]

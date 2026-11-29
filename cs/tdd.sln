@@ -11,7 +11,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudVisualization", "T
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudVisualizationTest", "TagsCloudVisualizationTest\TagsCloudVisualizationTest.csproj", "{34BFC51E-F82A-4459-BBA6-0C454194561B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagCloudUser", "TagCloudUser\TagCloudUser.csproj", "{3B81D8AA-F5D7-48C5-A421-0C0F41DB6634}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudUse", "TagCloudUser\TagsCloudUse.csproj", "{3B81D8AA-F5D7-48C5-A421-0C0F41DB6634}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
