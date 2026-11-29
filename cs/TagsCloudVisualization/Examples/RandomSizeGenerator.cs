@@ -19,13 +19,30 @@ public sealed class RandomSizeGenerator
         random = new Random(seed);
     }
 
-    public IEnumerable<Size> Generate(int count)
+    public IReadOnlyList<Size> Generate(int count)
     {
-        throw new NotImplementedException();
+        if (count < 0)
+            throw new ArgumentOutOfRangeException(nameof(count), "Count must not be negative");
+
+        var sizes = new Size[count];
+        for (var i = 0; i < count; i++)
+            sizes[i] = GenerateSize();
+
+        return sizes;
+    }
+
+    private Size GenerateSize()
+    {
+        var width = random.Next(minSize.Width, maxSize.Width + 1);
+        var height = random.Next(minSize.Height, maxSize.Height + 1);
+        return new Size(width, height);
     }
 
     private static void ValidateSizeRange(Size minSize, Size maxSize)
     {
-        throw new NotImplementedException();
+        if (minSize.Width <= 0 || minSize.Height <= 0)
+            throw new ArgumentOutOfRangeException(nameof(minSize), "Min size must be positive");
+        if (maxSize.Width < minSize.Width || maxSize.Height < minSize.Height)
+            throw new ArgumentOutOfRangeException(nameof(maxSize), "Max size must not be less than min size");
     }
 }
