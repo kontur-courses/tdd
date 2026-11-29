@@ -23,7 +23,7 @@ public class CircularCloudLayouter : ICircularCloudLayouter
     public Rectangle PutNextRectangle(Size rectangleSize)
     {
         if (rectangleSize.Width <= 0 || rectangleSize.Height <= 0)
-            throw new ArgumentOutOfRangeException("Size must be positive", nameof(rectangleSize));
+            throw new ArgumentOutOfRangeException(nameof(rectangleSize), "Size must be positive");
 
         if (rectangles.Count == 0)
         {
@@ -82,7 +82,7 @@ public class CircularCloudLayouter : ICircularCloudLayouter
 
         while (true)
         {
-            var next = new Rectangle(current.X + dir, current.Y, current.Width, current.Height);
+            var next = current with { X = current.X + dir };
 
             var nextCenterX = next.X + next.Width / 2;
             if (dir > 0 && nextCenterX > center.X)
@@ -103,7 +103,7 @@ public class CircularCloudLayouter : ICircularCloudLayouter
 
         while (true)
         {
-            var next = new Rectangle(current.X, current.Y + dir,current.Width, current.Height);
+            var next = current with { Y = current.Y + dir };
 
             var nextCenterY = next.Y + next.Height / 2;
             if (dir > 0 && nextCenterY > center.Y)

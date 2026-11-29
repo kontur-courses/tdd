@@ -89,10 +89,10 @@ public class CircularCloudLayouterTests
         }
 
         var rectangles = layouter.Rectangles;
-        var corners = GetRectangleCorners(rectangles);
-        var hull = GetConvexHull(corners);
-        var area = CalculatePolygonArea(hull);
-        var perimeter = CalculatePolygonPerimeter(hull);
+        var corners = MathHelper.GetRectangleCorners(rectangles);
+        var hull = MathHelper.GetConvexHull(corners);
+        var area = MathHelper.CalculatePolygonArea(hull);
+        var perimeter = MathHelper.CalculatePolygonPerimeter(hull);
         var circularity = 4 * Math.PI * area / (perimeter * perimeter);
 
         Assert.That(circularity, Is.GreaterThan(MinCircularity),
@@ -114,7 +114,7 @@ public class CircularCloudLayouterTests
         var rectangles = layouter.Rectangles;
         var rectanglesArea = rectangles.Sum(r => (long)r.Width * r.Height);
 
-        var radius = GetCloudRadius(rectangles, center);
+        var radius = MathHelper.GetCloudRadius(rectangles, center);
         var circleArea = Math.PI * radius * radius;
         var density = rectanglesArea / circleArea;
 
@@ -190,7 +190,7 @@ public class CircularCloudLayouterTests
         for (var i = 0; i < 100; i++)
             layouter.PutNextRectangle(new Size(random.Next(20, 60), random.Next(20, 60)));
 
-        var bounds = GetCloudBounds(layouter.Rectangles);
+        var bounds = MathHelper.GetCloudBounds(layouter.Rectangles);
         var cloudCenter = new Point(
             bounds.X + bounds.Width / 2,
             bounds.Y + bounds.Height / 2);
@@ -226,140 +226,5 @@ public class CircularCloudLayouterTests
 
         TestContext.WriteLine(
             $"Tag cloud visualization saved to file {filePath}");
-    }
-
-    private static Rectangle GetCloudBounds(IReadOnlyList<Rectangle> rectangles)
-    {
-        var minX = rectangles.Min(r => r.Left);
-        var minY = rectangles.Min(r => r.Top);
-        var maxX = rectangles.Max(r => r.Right);
-        var maxY = rectangles.Max(r => r.Bottom);
-
-        return Rectangle.FromLTRB(minX, minY, maxX, maxY);
-    }
-
-    private static List<Point> GetRectangleCorners(
-    IReadOnlyList<Rectangle> rectangles)
-    {
-        return rectangles
-            .SelectMany(r => new[]
-            {
-            new Point(r.Left, r.Top),
-            new Point(r.Right, r.Top),
-            new Point(r.Right, r.Bottom),
-            new Point(r.Left, r.Bottom)
-            })
-            .Distinct()
-            .ToList();
-    }
-
-    private static List<Point> GetConvexHull(List<Point> points)
-    {
-        var sortedPoints = points
-            .Distinct()
-            .OrderBy(p => p.X)
-            .ThenBy(p => p.Y)
-            .ToList();
-
-        if (sortedPoints.Count <= 1)
-            return sortedPoints;
-
-        var lower = new List<Point>();
-
-        foreach (var point in sortedPoints)
-        {
-            while (lower.Count >= 2 &&
-                   Cross(lower[^2], lower[^1], point) <= 0)
-            {
-                lower.RemoveAt(lower.Count - 1);
-            }
-
-            lower.Add(point);
-        }
-
-        var upper = new List<Point>();
-
-        foreach (var point in sortedPoints.ReverseWithoutAllocation())
-        {
-            while (upper.Count >= 2 &&
-                   Cross(upper[^2], upper[^1], point) <= 0)
-            {
-                upper.RemoveAt(upper.Count - 1);
-            }
-
-            upper.Add(point);
-        }
-
-        lower.RemoveAt(lower.Count - 1);
-        upper.RemoveAt(upper.Count - 1);
-
-        return lower.Concat(upper).ToList();
-    }
-
-    private static double Cross(Point origin, Point a, Point b)
-    {
-        return (double)(a.X - origin.X) * (b.Y - origin.Y)
-             - (double)(a.Y - origin.Y) * (b.X - origin.X);
-    }
-
-    private static double CalculatePolygonArea(List<Point> polygon)
-    {
-        double area = 0;
-
-        for (var i = 0; i < polygon.Count; i++)
-        {
-            var current = polygon[i];
-            var next = polygon[(i + 1) % polygon.Count];
-
-            area += (double)current.X * next.Y
-                  - (double)next.X * current.Y;
-        }
-
-        return Math.Abs(area) / 2;
-    }
-
-    private static double CalculatePolygonPerimeter(List<Point> polygon)
-    {
-        double perimeter = 0;
-
-        for (var i = 0; i < polygon.Count; i++)
-        {
-            var current = polygon[i];
-            var next = polygon[(i + 1) % polygon.Count];
-
-            var dx = next.X - current.X;
-            var dy = next.Y - current.Y;
-
-            perimeter += Math.Sqrt((double)dx * dx + (double)dy * dy);
-        }
-
-        return perimeter;
-    }
-
-    private static double GetCloudRadius(
-    IReadOnlyList<Rectangle> rectangles, Point center)
-    {
-        var distances = new List<double>();
-
-        foreach (var rectangle in rectangles)
-        {
-            foreach (var corner in new[]
-            {
-            new Point(rectangle.Left, rectangle.Top),
-            new Point(rectangle.Right, rectangle.Top),
-            new Point(rectangle.Right, rectangle.Bottom),
-            new Point(rectangle.Left, rectangle.Bottom)
-        })
-            {
-                var dx = (double)corner.X - center.X;
-                var dy = (double)corner.Y - center.Y;
-                distances.Add(Math.Sqrt(dx * dx + dy * dy));
-            }
-        }
-
-        distances.Sort();
-        //Не будем учитывать примерно 2 процента, так как краевой многоугольник выпирает и добавляет ненужное пространство
-        var index = (int)(distances.Count * 0.98);
-        return distances[Math.Min(index, distances.Count - 1)];
     }
 }
