@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 
 namespace TagsCloudVisualization;
 
@@ -8,7 +11,7 @@ public class CircularCloudLayouter
     private const double SpiralPitchFactor = 0.5;
 
     private readonly Point center;
-    private readonly RectangleSpatialIndex rectangleIndex = new();
+    private readonly List<Rectangle> rectangles = new();
 
     public CircularCloudLayouter(Point center)
     {
@@ -24,27 +27,27 @@ public class CircularCloudLayouter
                 rectangleSize,
                 "Rectangle dimensions must be positive.");
         }
-        var rectangle = rectangleIndex.Count == 0
+        var rectangle = rectangles.Count == 0
             ? CreateCenteredRectangle(center, rectangleSize)
             : FindAvailableRectangle(rectangleSize);
 
-        rectangleIndex.Add(rectangle);
+        rectangles.Add(rectangle);
 
         return rectangle;
     }
 
-    private static Rectangle CreateCenteredRectangle(Point center, Size size)
+    private static Rectangle CreateCenteredRectangle(Point rectangleCenter, Size size)
     {
         return new Rectangle(
-            center.X - size.Width / 2,
-            center.Y - size.Height / 2,
+            rectangleCenter.X - size.Width / 2,
+            rectangleCenter.Y - size.Height / 2,
             size.Width,
             size.Height);
     }
 
     private bool OverlapsPlacedRectangle(Rectangle candidate)
     {
-        return rectangleIndex.IntersectsAny(candidate);
+        return rectangles.Any(rectangle => rectangle.IntersectsWith(candidate));
     }
 
     private Rectangle FindAvailableRectangle(Size rectangleSize)
