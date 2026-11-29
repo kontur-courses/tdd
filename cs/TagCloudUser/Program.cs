@@ -9,7 +9,6 @@ public class Program
     {
         var layouter = new CircularCloudLayouter(new Point(0, 0));
         var visualisator = new Visualisator();
-        Console.Write("AAA");
         var exeDirectory = AppContext.BaseDirectory;
         string uploadsPath = Path.GetFullPath(Path.Combine(exeDirectory, "..", "..", "..", "uploads"));
 

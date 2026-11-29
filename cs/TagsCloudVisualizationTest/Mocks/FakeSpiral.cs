@@ -1,7 +1,7 @@
 using System.Drawing;
 using TagsCloudVisualization.Abstractions;
 
-namespace TagsCloudVisualizationTest
+namespace TagsCloudVisualizationTest.Mocks
 {
     public partial class TagsCloudVisualizationTest
     {
