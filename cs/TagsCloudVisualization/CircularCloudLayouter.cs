@@ -1,13 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 
 namespace TagsCloudVisualization;
 
 public sealed class CircularCloudLayouter
 {
     private readonly Point center;
-    private readonly UnwindingSpiral spiral;
+    private readonly IEnumerator<Point> spiralPoints;
     private readonly List<Rectangle> placedRectangles = [];
 
     public CircularCloudLayouter(Point center)
@@ -18,24 +19,41 @@ public sealed class CircularCloudLayouter
     public CircularCloudLayouter(Point center, UnwindingSpiral spiral)
     {
         this.center = center;
-        this.spiral = spiral;
+
+        spiralPoints = spiral.GeneratePoints(center).GetEnumerator();
+
+        spiralPoints.MoveNext();
     }
 
     public Rectangle PutNextRectangle(Size rectangleSize)
     {
         ValidateSize(rectangleSize);
 
-        return CreateRectangleWithCenter(center, rectangleSize);
+        var rectangle = FindFreePlaceOnSpiral(rectangleSize);
+        placedRectangles.Add(rectangle);
+        return rectangle;
     }
 
     private Rectangle FindFreePlaceOnSpiral(Size rectangleSize)
     {
-        throw new NotImplementedException();
+        var candidate = CreateRectangleWithCenter(spiralPoints.Current, rectangleSize);
+        while (IsIntersectingWithPlaced(candidate))
+        {
+            spiralPoints.MoveNext();
+            candidate = CreateRectangleWithCenter(spiralPoints.Current, rectangleSize);
+        }
+
+        return candidate;
     }
 
     private Rectangle ShiftTowardsCenter(Rectangle rectangle)
     {
         throw new NotImplementedException();
+    }
+
+    private bool IsIntersectingWithPlaced(Rectangle rectangle)
+    {
+        return placedRectangles.Any(placed => placed.IntersectsWith(rectangle));
     }
 
     private static Rectangle CreateRectangleWithCenter(Point rectangleCenter, Size rectangleSize)

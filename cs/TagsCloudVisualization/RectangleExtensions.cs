@@ -11,12 +11,7 @@ public static class RectangleExtensions
         throw new NotImplementedException();
     }
 
-    public static bool IsIntersectingWithAny(this Rectangle rectangle, IEnumerable<Rectangle> others)
-    {
-        throw new NotImplementedException();
-    }
-
-    public static Rectangle GetBoundingBox(this IEnumerable<Rectangle> rectangles)
+    public static Rectangle GetBoundingBox(this IReadOnlyCollection<Rectangle> rectangles)
     {
         throw new NotImplementedException();
     }
