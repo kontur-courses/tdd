@@ -4,7 +4,7 @@ using System.Drawing;
 
 namespace TagsCloudVisualization;
 
-public class CircularCloudLayouter
+public sealed class CircularCloudLayouter
 {
     private readonly Point center;
     private readonly UnwindingSpiral spiral;

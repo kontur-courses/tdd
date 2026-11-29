@@ -4,13 +4,14 @@ using System.Drawing;
 
 namespace TagsCloudVisualization.Visualization;
 
-public class TagCloudVisualizer
+public sealed class TagCloudVisualizer
 {
     private readonly VisualizationSettings settings;
 
     public TagCloudVisualizer(VisualizationSettings settings)
     {
         ValidateSettings(settings);
+
         this.settings = settings;
     }
 

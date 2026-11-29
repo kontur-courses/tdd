@@ -13,7 +13,8 @@ public static class Program
         throw new NotImplementedException();
     }
 
-    private static void GenerateExample(string fileName, UnwindingSpiral spiral, IEnumerable<Size> rectangleSizes)
+    private static void GenerateExample(string fileName, UnwindingSpiral spiral,
+        IEnumerable<Size> rectangleSizes)
     {
         throw new NotImplementedException();
     }

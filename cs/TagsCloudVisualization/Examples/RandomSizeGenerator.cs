@@ -4,7 +4,7 @@ using System.Drawing;
 
 namespace TagsCloudVisualization.Examples;
 
-public class RandomSizeGenerator
+public sealed class RandomSizeGenerator
 {
     private readonly Size minSize;
     private readonly Size maxSize;
@@ -14,6 +14,7 @@ public class RandomSizeGenerator
     {
         ValidateSizeRange(minSize, maxSize);
         this.minSize = minSize;
+
         this.maxSize = maxSize;
         random = new Random(seed);
     }

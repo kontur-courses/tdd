@@ -3,7 +3,7 @@ using System.Drawing;
 
 namespace TagsCloudVisualization.Visualization;
 
-public record VisualizationSettings(
+public sealed record VisualizationSettings(
     Color BackgroundColor,
     Color BorderColor,
     IReadOnlyList<Color> FillColors,

@@ -7,7 +7,7 @@ using TagsCloudVisualization.Visualization;
 namespace TagsCloudVisualization.Tests;
 
 [TestFixture]
-public class CircularCloudLayouterTests
+public sealed class CircularCloudLayouterTests
 {
     private const string FailedLayoutsDirectory = "FailedLayouts";
 
