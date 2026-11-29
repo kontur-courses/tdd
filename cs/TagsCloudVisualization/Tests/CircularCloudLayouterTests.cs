@@ -1,47 +1,70 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
+using FluentAssertions;
 using NUnit.Framework;
-using TagsCloudVisualization.Visualization;
 
 namespace TagsCloudVisualization.Tests;
 
 [TestFixture]
 public sealed class CircularCloudLayouterTests
 {
-    private const string FailedLayoutsDirectory = "FailedLayouts";
-
-    private static readonly Point Center = new(500, 500);
-
-    private readonly TagCloudVisualizer visualizer = new(VisualizationSettings.Default);
+    private static readonly Point DefaultCenter = new(400, 300);
 
     private CircularCloudLayouter layouter;
-    private List<Rectangle> placedRectangles;
 
     [SetUp]
     public void SetUp()
     {
-        throw new NotImplementedException();
+        layouter = new CircularCloudLayouter(DefaultCenter);
     }
 
-    [TearDown]
-    public void TearDown()
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void PutNextRectangle_ShouldThrow_WhenWidthIsNotPositive(int width)
     {
-        throw new NotImplementedException();
+        var act = () => layouter.PutNextRectangle(new Size(width, 10));
+
+        act.Should()
+            .Throw<ArgumentOutOfRangeException>()
+            .WithParameterName("rectangleSize")
+            .WithMessage("Rectangle width must be positive*");
     }
 
-    private List<Rectangle> PutRectangles(IEnumerable<Size> rectangleSizes)
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void PutNextRectangle_ShouldThrow_WhenHeightIsNotPositive(int height)
     {
-        throw new NotImplementedException();
+        var act = () => layouter.PutNextRectangle(new Size(10, height));
+
+        act.Should()
+            .Throw<ArgumentOutOfRangeException>()
+            .WithParameterName("rectangleSize")
+            .WithMessage("Rectangle height must be positive*");
     }
 
-    private static bool IsCurrentTestFailed()
+    [TestCase(0, 0)]
+    [TestCase(150, 80)]
+    [TestCase(-150, -80)]
+    public void PutNextRectangle_ShouldPlaceFirstRectangleCenterAtCloudCenter(int centerX,
+        int centerY)
     {
-        throw new NotImplementedException();
+        layouter = new CircularCloudLayouter(new Point(centerX, centerY));
+
+        var expected = new Rectangle(centerX - 15, centerY - 10, 30, 20);
+
+        var rectangle = layouter.PutNextRectangle(new Size(30, 20));
+
+        rectangle.Should().Be(expected);
     }
 
-    private void SaveLayoutImage()
+    [Test]
+    public void PutNextRectangle_ShouldReturnRectanglesOfRequestedSizes()
     {
-        throw new NotImplementedException();
+        Size[] sizes = [new(30, 20), new(1, 1), new(5, 40), new(25, 25)];
+
+        var rectangles = sizes.Select(layouter.PutNextRectangle).ToList();
+
+        rectangles.Select(rectangle => rectangle.Size).Should().Equal(sizes);
     }
 }

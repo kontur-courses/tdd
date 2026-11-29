@@ -23,7 +23,9 @@ public sealed class CircularCloudLayouter
 
     public Rectangle PutNextRectangle(Size rectangleSize)
     {
-        throw new NotImplementedException();
+        ValidateSize(rectangleSize);
+
+        return CreateRectangleWithCenter(center, rectangleSize);
     }
 
     private Rectangle FindFreePlaceOnSpiral(Size rectangleSize)
@@ -38,11 +40,17 @@ public sealed class CircularCloudLayouter
 
     private static Rectangle CreateRectangleWithCenter(Point rectangleCenter, Size rectangleSize)
     {
-        throw new NotImplementedException();
+        var location = rectangleCenter - new Size(rectangleSize.Width / 2,
+            rectangleSize.Height / 2);
+        return new Rectangle(location, rectangleSize);
     }
 
     private static void ValidateSize(Size rectangleSize)
     {
-        throw new NotImplementedException();
+        if (rectangleSize.Width <= 0)
+            throw new ArgumentOutOfRangeException(nameof(rectangleSize), "Rectangle width must be positive");
+        if (rectangleSize.Height <= 0)
+            throw new ArgumentOutOfRangeException(nameof(rectangleSize),
+                "Rectangle height must be positive");
     }
 }
