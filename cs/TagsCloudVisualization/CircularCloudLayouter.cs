@@ -49,9 +49,9 @@ public class CircularCloudLayouter
         for (;; spiralShift += spiralStep)
         {
             var radius = radiusOffset * spiralShift;
-            var candidateCenter = new PointF(
-                center.X + (float)(radius * Math.Cos(spiralShift)),
-                center.Y + (float)(radius * Math.Sin(spiralShift)));
+            var candidateCenter = new Point(
+                center.X + (int)(radius * Math.Cos(spiralShift)),
+                center.Y + (int)(radius * Math.Sin(spiralShift)));
 
             var candidate = CreateRectangleWithCenter(candidateCenter, rectangleSize);
             if (IntersectsAny(candidate))
@@ -73,7 +73,7 @@ public class CircularCloudLayouter
         return this;
     }
 
-    private static Rectangle CreateRectangleWithCenter(PointF center, Size size)
+    private static Rectangle CreateRectangleWithCenter(Point center, Size size)
     {
         var location = new Point((int)Math.Round(center.X - size.Width / 2.0), (int)Math.Round(center.Y - size.Height / 2.0));
         return new Rectangle(location, size);
@@ -101,19 +101,23 @@ public class CircularCloudLayouter
         var ux = dx / distanceToCenter;
         var uy = dy / distanceToCenter;
 
-        while (true)
+        var maxFree = 0.0;
+        var binStep = distanceToCenter / 2.0;
+        while (binStep >= 1)
         {
-            var nextXCenter = rectangleXCenter + ux;
-            var nextYCenter = rectangleYCenter + uy;
-            var nextRectangle = CreateRectangleWithCenter(new PointF((float)nextXCenter, (float)nextYCenter), size);
+            var candidateStep = maxFree + binStep;
+            var nextXCenter = rectangleXCenter + ux * candidateStep;
+            var nextYCenter = rectangleYCenter + uy * candidateStep;
+            var nextRectangle = CreateRectangleWithCenter(new Point((int)nextXCenter, (int)nextYCenter), size);
 
-            if (IntersectsAny(nextRectangle)) return rectangle;
-            if (nextRectangle == rectangle) return rectangle;
-
-            rectangle = nextRectangle;
-            rectangleXCenter = rectangle.X + rectangle.Width / 2.0;
-            rectangleYCenter = rectangle.Y + rectangle.Height / 2.0;
+            if (!IntersectsAny(nextRectangle))
+            {
+                maxFree = candidateStep;
+            }
+            binStep /= 2.0;
         }
+
+        return CreateRectangleWithCenter(new Point((int)(rectangleXCenter + ux * maxFree), (int)(rectangleYCenter + uy * maxFree)), size);
     }
 
     private void CheckRectangleSize(Size size)

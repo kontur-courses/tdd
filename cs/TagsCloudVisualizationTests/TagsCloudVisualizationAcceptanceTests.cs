@@ -9,6 +9,13 @@ public class TagsCloudVisualizationAcceptanceTests
 {
     private CircularCloudLayouter _layouter;
     private readonly Point _center = new(50, 50);
+    private readonly string testImageDir = Path.Combine(TestContext.CurrentContext.WorkDirectory, "TestImages");
+
+    [OneTimeSetUp]
+    public void OneTimeSetup()
+    {
+        Directory.CreateDirectory(testImageDir);
+    }
 
     [SetUp]
     public void Setup()
@@ -23,9 +30,7 @@ public class TagsCloudVisualizationAcceptanceTests
         {
             var testName = TestContext.CurrentContext.Test.Name;
             var fileName = $"FailedTest_{testName}_{DateTime.Now:HH_mm_ss}.png";
-            var dir = Path.Combine(TestContext.CurrentContext.WorkDirectory, "TestImages");
-            var path = Path.Combine(dir, fileName);
-            Directory.CreateDirectory(dir);
+            var path = Path.Combine(testImageDir, fileName);
             TagCloudSaver.Save(_layouter, path, 100, 100);
             Console.WriteLine($"Tag cloud visualization saved to file {path}");
         }
@@ -105,14 +110,6 @@ public class TagsCloudVisualizationAcceptanceTests
         }
     }
 
-    private bool IsNearbyWithNext(Rectangle newRect, Rectangle cloudRects)
-    {
-        var inaccuracy = _layouter.Indent + 2;
-        var copyNewRect = newRect;
-        copyNewRect.Inflate(inaccuracy, inaccuracy);
-        return copyNewRect.IntersectsWith(cloudRects);
-    }
-
     [Test]
     public void PutNextRectangle_ReturnsRectangleWithRequestedSize()
     {
@@ -159,5 +156,13 @@ public class TagsCloudVisualizationAcceptanceTests
     {
         Action action = () => new CircularCloudLayouter(new Point(0, 0), 0.05, 3.0, -1);
         action.Should().Throw<ArgumentException>();
+    }
+
+    private bool IsNearbyWithNext(Rectangle newRect, Rectangle cloudRects)
+    {
+        var inaccuracy = _layouter.Indent + 2;
+        var copyNewRect = newRect;
+        copyNewRect.Inflate(inaccuracy, inaccuracy);
+        return copyNewRect.IntersectsWith(cloudRects);
     }
 }
