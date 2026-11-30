@@ -15,33 +15,51 @@ public sealed class TagCloudVisualizer
         this.settings = settings;
     }
 
-    public Bitmap Draw(IReadOnlyCollection<Rectangle> rectangles)
+    public Bitmap Draw(IReadOnlyList<Rectangle> rectangles)
     {
-        throw new NotImplementedException();
-    }
+        if (rectangles.Count == 0)
+            throw new ArgumentException("There are no rectangles to draw", nameof(rectangles));
 
-    public void SaveToFile(IReadOnlyCollection<Rectangle> rectangles, string filePath)
-    {
-        throw new NotImplementedException();
+        var canvasBounds = GetCanvasBounds(rectangles);
+        var image = new Bitmap(canvasBounds.Width, canvasBounds.Height);
+        using var graphics = Graphics.FromImage(image);
+        using var borderPen = new Pen(settings.BorderColor);
+
+        graphics.Clear(settings.BackgroundColor);
+        graphics.TranslateTransform(-canvasBounds.X, -canvasBounds.Y);
+        for (var i = 0; i < rectangles.Count; i++)
+            DrawRectangle(graphics, rectangles[i], GetFillColor(i), borderPen);
+
+        return image;
     }
 
     private Rectangle GetCanvasBounds(IReadOnlyCollection<Rectangle> rectangles)
     {
-        throw new NotImplementedException();
-    }
-
-    private void DrawRectangle(Graphics graphics, Rectangle rectangle, Color fillColor)
-    {
-        throw new NotImplementedException();
+        var canvasBounds = rectangles.GetBoundingBox();
+        canvasBounds.Inflate(settings.Padding, settings.Padding);
+        return canvasBounds;
     }
 
     private Color GetFillColor(int rectangleIndex)
     {
-        throw new NotImplementedException();
+        return settings.FillColors[rectangleIndex % settings.FillColors.Count];
+    }
+
+    private static void DrawRectangle(Graphics graphics, Rectangle rectangle, Color fillColor,
+        Pen borderPen)
+    {
+        using var fillBrush = new SolidBrush(fillColor);
+        graphics.FillRectangle(fillBrush, rectangle);
+
+        var border = rectangle with { Width = rectangle.Width - 1, Height = rectangle.Height - 1 };
+        graphics.DrawRectangle(borderPen, border);
     }
 
     private static void ValidateSettings(VisualizationSettings settings)
     {
-        throw new NotImplementedException();
+        if (settings.Padding < 0)
+            throw new ArgumentOutOfRangeException(nameof(settings), "Padding must not be negative");
+        if (settings.FillColors.Count == 0)
+            throw new ArgumentException("Fill colors must not be empty", nameof(settings));
     }
 }
