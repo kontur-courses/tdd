@@ -1,11 +1,14 @@
 using System.Drawing;
+using System.Drawing.Imaging;
 
 namespace TagCloudVisualization.Visualization;
 
-public class CloudImageSaver
+public static class CloudImageSaver
 {
     public static void Save(Bitmap bitmap, string path)
     {
-        throw new NotImplementedException();
+        var fullPath = Path.GetFullPath(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+        bitmap.Save(fullPath, ImageFormat.Png);
     }
 }

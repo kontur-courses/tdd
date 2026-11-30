@@ -27,14 +27,13 @@ public class CircularCloudLayouter_Should
     {
         var context = TestContext.CurrentContext;
         
-        if (context.Result.Outcome.Status != TestStatus.Failed) 
-            return;
+        // if (context.Result.Outcome.Status != TestStatus.Failed) 
+        //     return;
         
         if (layouter.Rectangles.Count == 0) 
             return;
 
-        var path = Path.Combine(context.WorkDirectory, $"{context.Test.Name}.png");
-
+        var path = Path.Combine("images", $"{context.Test.Name}.png");
         var image = CloudRenderer.Render(layouter.Rectangles);
         CloudImageSaver.Save(image, path);
 

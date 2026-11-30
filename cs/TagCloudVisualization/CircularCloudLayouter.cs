@@ -39,6 +39,7 @@ public class CircularCloudLayouter
             if (index.IsFree(candidate))
                 return compactor.MoveTowardsCenter(candidate);
         }
-        throw new InvalidOperationException(); 
+
+        throw new InvalidOperationException("Spiral is infinite, this point is unreachable");
     }
 }

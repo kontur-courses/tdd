@@ -1,5 +1,3 @@
-// Geometry/ArchimedeanSpiral.cs
-
 using System.Drawing;
 
 namespace TagCloudVisualization.Geometry;
