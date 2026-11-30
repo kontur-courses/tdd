@@ -119,8 +119,8 @@ public sealed class CircularCloudLayouterTests
 
     private static IEnumerable<TestCaseData> ManyRectanglesCases()
     {
-        var randomSizes = new RandomSizeGenerator(new Size(10, 10), new Size(100, 60),
-            Seed).Generate(300);
+        var randomSizes = new RandomSizeGenerator(new Size(10, 10), new Size(100, 60), Seed)
+            .Generate(1000);
 
         yield return new TestCaseData(Enumerable.Repeat(new Size(20, 20), 200).ToList())
             .SetName("{m}(200 equal squares)");
@@ -129,8 +129,8 @@ public sealed class CircularCloudLayouterTests
         yield return new TestCaseData(Enumerable.Repeat(new Size(20, 60), 200).ToList())
             .SetName("{m}(200 equal vertical rectangles)");
         yield return new TestCaseData(randomSizes)
-            .SetName("{m}(300 random rectangles)");
+            .SetName("{m}(1000 random rectangles)");
         yield return new TestCaseData(randomSizes.OrderByDescending(size => size.Width * size.Height).ToList())
-            .SetName("{m}(300 random rectangles from largest to smallest)");
+            .SetName("{m}(1000 random rectangles from largest to smallest)");
     }
 }

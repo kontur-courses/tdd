@@ -8,7 +8,7 @@ public static class RectangleExtensions
 {
     public static Point GetCenter(this Rectangle rectangle)
     {
-        throw new NotImplementedException();
+        return rectangle.Location + rectangle.Size / 2;
     }
 
     public static Rectangle GetBoundingBox(this IReadOnlyCollection<Rectangle> rectangles)

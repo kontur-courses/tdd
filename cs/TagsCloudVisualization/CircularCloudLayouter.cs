@@ -29,7 +29,7 @@ public sealed class CircularCloudLayouter
     {
         ValidateSize(rectangleSize);
 
-        var rectangle = FindFreePlaceOnSpiral(rectangleSize);
+        var rectangle = ShiftTowardsCenter(FindFreePlaceOnSpiral(rectangleSize));
         placedRectangles.Add(rectangle);
         return rectangle;
     }
@@ -48,12 +48,65 @@ public sealed class CircularCloudLayouter
 
     private Rectangle ShiftTowardsCenter(Rectangle rectangle)
     {
-        throw new NotImplementedException();
+        var shifted = rectangle;
+        Rectangle previous;
+        do
+        {
+            previous = shifted;
+            shifted = ShiftHorizontallyTowardsCenter(shifted);
+            shifted = ShiftVerticallyTowardsCenter(shifted);
+        }
+        while (shifted != previous);
+
+        return shifted;
+    }
+
+    private Rectangle ShiftHorizontallyTowardsCenter(Rectangle rectangle)
+    {
+        var offsetToCenter = center.X - rectangle.GetCenter().X;
+
+        var direction = new Size(Math.Sign(offsetToCenter), 0);
+        return ShiftWhilePathIsFree(rectangle, direction, Math.Abs(offsetToCenter));
+    }
+
+    private Rectangle ShiftVerticallyTowardsCenter(Rectangle rectangle)
+    {
+        var offsetToCenter = center.Y - rectangle.GetCenter().Y;
+
+        var direction = new Size(0, Math.Sign(offsetToCenter));
+        return ShiftWhilePathIsFree(rectangle, direction, Math.Abs(offsetToCenter));
+    }
+
+    private Rectangle ShiftWhilePathIsFree(Rectangle rectangle, Size direction, int maxDistance)
+    {
+        var freeDistance = 0;
+        var blockedDistance = maxDistance + 1;
+        while (blockedDistance - freeDistance > 1)
+        {
+            var distance = (freeDistance + blockedDistance) / 2;
+
+            if (IsPathFree(rectangle, Shift(rectangle, direction, distance)))
+                freeDistance = distance;
+            else
+                blockedDistance = distance;
+        }
+
+        return Shift(rectangle, direction, freeDistance);
+    }
+
+    private bool IsPathFree(Rectangle from, Rectangle to)
+    {
+        return !IsIntersectingWithPlaced(Rectangle.Union(from, to));
     }
 
     private bool IsIntersectingWithPlaced(Rectangle rectangle)
     {
         return placedRectangles.Any(placed => placed.IntersectsWith(rectangle));
+    }
+
+    private static Rectangle Shift(Rectangle rectangle, Size direction, int distance)
+    {
+        return rectangle with { Location = rectangle.Location + direction * distance };
     }
 
     private static Rectangle CreateRectangleWithCenter(Point rectangleCenter, Size rectangleSize)
