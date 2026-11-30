@@ -163,7 +163,7 @@ public class CircularCloudLayouterTests
     }
 
     [Test]
-    public void PutNextRectangle_DoesNotIntersectWhenCenterIsNegativeAndSizesGrow() // такие названия вообще легальны или перестарался??
+    public void PutNextRectangle_DoesNotIntersectWhenCenterIsNegativeAndSizesGrow()
     {
         var layouter = new CircularCloudLayouter(new Point(-100, -100));
 
@@ -198,6 +198,17 @@ public class CircularCloudLayouterTests
 
         AssertNoIntersections(rectangles);
     }
+    
+    [Test]
+    public void ShouldPutNextRectangle_WhenFirstRectangleCannotBeRepresentedAtCenter()
+    {
+        var layouter = new CircularCloudLayouter(new Point(int.MinValue, 0));
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => layouter.PutNextRectangle(new Size(2, 2)));
+
+        Assert.That(exception!.Message, Does.Contain("cannot be represented"));
+    }
 
     private static Rectangle[] PlaceRectangles(CircularCloudLayouter layouter, Size size, int count)
     {
@@ -227,7 +238,7 @@ public class CircularCloudLayouterTests
         return deltaX * deltaX + deltaY * deltaY;
     }
 
-    private static void AssertNoIntersections(IReadOnlyList<Rectangle> rectangles) // А асёрты можно так выносить отдельно??
+    private static void AssertNoIntersections(IReadOnlyList<Rectangle> rectangles)
     {
         for (var i = 0; i < rectangles.Count; i++)
         {
