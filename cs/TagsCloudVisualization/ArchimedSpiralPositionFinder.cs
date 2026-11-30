@@ -4,12 +4,12 @@ namespace TagsCloudVisualization;
 
 interface IRectanglePositionFinder
 {
-    public Point GetNextRectanglePosition(Size rectangleSize, IReadOnlyList<Rectangle> placedRectangles);
+    Point GetNextRectanglePosition(Size rectangleSize, IReadOnlyList<Rectangle> placedRectangles);
 }
 
-public class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePositionFinder
+internal class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePositionFinder
 {
-    public PointF SpiralCenter { get; } = spiralCenter;
+    internal PointF SpiralCenter { get; } = spiralCenter;
     private const double SearchStepPixels = 2.0;
 
     public Point GetNextRectanglePosition(Size rectangleSize, IReadOnlyList<Rectangle> placedRectangles)
