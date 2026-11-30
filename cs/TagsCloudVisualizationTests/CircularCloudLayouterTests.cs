@@ -1,16 +1,18 @@
 using System.Collections;
 using System.Drawing;
-using NUnit.Framework;
 using FluentAssertions;
+using NUnit.Framework;
+using TagsCloudVisualization;
 
-namespace TagsCloudVisualization.Tests;
+namespace TagsCloudVisualizationTests;
 
 [TestFixture]
 public class CircularCloudLayouterTests
 {
     [TestCase(0, 0, 1, 1, 0, 0)]
     [TestCase(100, 200, 35, 8, 82, 196)]
-    public void CircularCloudLayouter_PlacesFirstRectangle(int centerX, int centerY, int width, int height, int expectedRectangleX, int expectedRectangleY)
+    public void CircularCloudLayouter_PlacesFirstRectangle(int centerX, int centerY, int width, int height,
+        int expectedRectangleX, int expectedRectangleY)
     {
         //Arrange
         var zeroCenter = new Point(centerX, centerY);
