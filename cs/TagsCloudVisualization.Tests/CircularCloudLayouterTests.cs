@@ -1,21 +1,39 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using NUnit.Framework.Interfaces;
 using TagsCloudVisualization;
 
 namespace TagsCloudVisualization.Tests;
 
 public class CircularCloudLayouterTests
 {
+    private readonly List<Rectangle> placedRectangles = new();
+
+    [SetUp]
+    public void ResetPlacedRectangles()
+    {
+        placedRectangles.Clear();
+    }
+
+    private Rectangle PlaceRectangle(CircularCloudLayouter layouter, Size size)
+    {
+        var rectangle = layouter.PutNextRectangle(size);
+        placedRectangles.Add(rectangle);
+
+        return rectangle;
+    }
+
     [Test]
     public void ShouldCenterFirstRectangle_WhenFirstRectangleIsPlaced()
     {
         var rectangleSize = new Size(40, 20);
         var layouter = CreateLayouter();
 
-        var rectangle = layouter.PutNextRectangle(rectangleSize);
+        var rectangle = PlaceRectangle(layouter, rectangleSize);
 
         Assert.That(rectangle, Is.EqualTo(new Rectangle(80, 90, 40, 20)));
     }
@@ -25,8 +43,8 @@ public class CircularCloudLayouterTests
     {
         var layouter = CreateLayouter();
 
-        var first = layouter.PutNextRectangle(new Size(40, 20));
-        var second = layouter.PutNextRectangle(new Size(30, 10));
+        var first = PlaceRectangle(layouter, new Size(40, 20));
+        var second = PlaceRectangle(layouter, new Size(30, 10));
 
         Assert.That(second.IntersectsWith(first), Is.False);
     }
@@ -48,7 +66,7 @@ public class CircularCloudLayouterTests
         var rectangles = new List<Rectangle>();
 
         foreach (var size in sizes)
-            rectangles.Add(layouter.PutNextRectangle(size));
+            rectangles.Add(PlaceRectangle(layouter, size));
 
         for (var i = 0; i < rectangles.Count; i++)
         {
@@ -106,8 +124,8 @@ public class CircularCloudLayouterTests
     {
         var layouter = CreateLayouter();
 
-        var first = layouter.PutNextRectangle(new Size(40, 20));
-        var second = layouter.PutNextRectangle(new Size(30, 10));
+        var first = PlaceRectangle(layouter, new Size(40, 20));
+        var second = PlaceRectangle(layouter, new Size(30, 10));
 
         Assert.That(second.Top, Is.EqualTo(first.Bottom));
         Assert.That(second.Left, Is.LessThan(first.Right));
@@ -122,7 +140,7 @@ public class CircularCloudLayouterTests
     {
         var layouter = CreateLayouter();
 
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => layouter.PutNextRectangle(new Size(width, height)));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => PlaceRectangle(layouter, new Size(width, height)));
 
         Assert.That(exception!.ParamName, Is.EqualTo("rectangleSize"));
         Assert.That(exception.Message, Does.Contain("Rectangle dimensions must be positive."));
@@ -134,9 +152,9 @@ public class CircularCloudLayouterTests
         var layouter = CreateLayouter();
 
         Assert.Throws<ArgumentOutOfRangeException>(
-            () => layouter.PutNextRectangle(new Size(0, 20)));
+            () => PlaceRectangle(layouter, new Size(0, 20)));
 
-        var rectangle = layouter.PutNextRectangle(new Size(40, 20));
+        var rectangle = PlaceRectangle(layouter, new Size(40, 20));
 
         Assert.That(rectangle, Is.EqualTo(new Rectangle(80, 90, 40, 20)));
     }
@@ -159,7 +177,7 @@ public class CircularCloudLayouterTests
         var rectangles = new List<Rectangle>();
 
         foreach (var size in sizes)
-            rectangles.Add(layouter.PutNextRectangle(size));
+            rectangles.Add(PlaceRectangle(layouter, size));
 
         AssertNoIntersections(rectangles);
     }
@@ -184,10 +202,53 @@ public class CircularCloudLayouterTests
         var layouter = CreateLayouter(new Point(int.MinValue, 0));
 
         var exception = Assert.Throws<ArgumentException>(
-            () => layouter.PutNextRectangle(new Size(2, 2)));
+            () => PlaceRectangle(layouter, new Size(2, 2)));
 
         Assert.That(exception!.ParamName, Is.EqualTo("rectangleSize"));
         Assert.That(exception.Message, Does.Contain("The rectangle cannot be represented at the specified center"));
+    }
+
+    [TearDown]
+    public void SaveVisualizationWhenTestFails()
+    {
+        var context = TestContext.CurrentContext;
+
+        if (context.Result.Outcome.Status != TestStatus.Failed ||
+            placedRectangles.Count == 0)
+            return;
+
+        var fileName = $"{MakeSafeFileName(context.Test.Name)}.svg";
+        var directory = Path.Combine(
+            context.WorkDirectory,
+            "TagCloudVisualizations");
+
+        var filePath = Path.Combine(directory, fileName);
+
+        try
+        {
+            TagCloudSvgRenderer.Save(
+                placedRectangles,
+                filePath,
+                context.Test.Name);
+
+            TestContext.Progress.WriteLine(
+                $"Tag cloud visualization saved to file {filePath}");
+        }
+        catch (Exception exception)
+        {
+            TestContext.Progress.WriteLine(
+                $"Failed to save tag cloud visualization: {exception.Message}");
+        }
+    }
+
+    private static string MakeSafeFileName(string name)
+    {
+        var invalidCharacters = Path.GetInvalidFileNameChars();
+
+        return string.Concat(name.Select(
+            character => Array.IndexOf(invalidCharacters, character) >= 0
+                ? '_'
+                : character));
     }
 
     private static CircularCloudLayouter CreateLayouter(Point? center = null)
@@ -195,12 +256,12 @@ public class CircularCloudLayouterTests
         return new CircularCloudLayouter(center ?? new Point(100, 100));
     }
 
-    private static Rectangle[] PlaceRectangles(CircularCloudLayouter layouter, Size size, int count)
+    private Rectangle[] PlaceRectangles(CircularCloudLayouter layouter, Size size, int count)
     {
         var rectangles = new Rectangle[count];
 
         for (var i = 0; i < count; i++)
-            rectangles[i] = layouter.PutNextRectangle(size);
+            rectangles[i] = PlaceRectangle(layouter, size);
 
         return rectangles;
     }
