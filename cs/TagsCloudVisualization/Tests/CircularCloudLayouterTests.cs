@@ -12,6 +12,10 @@ namespace TagsCloudVisualization.Tests;
 public sealed class CircularCloudLayouterTests
 {
     private const int Seed = 2026;
+    private const int DirectionsCount = 8;
+
+    private const double MinDensity = 0.7;
+    private const double MaxRadiiRatio = 1.2;
 
     private static readonly Point DefaultCenter = new(400, 300);
 
@@ -83,6 +87,34 @@ public sealed class CircularCloudLayouterTests
                 .Where(second => first.IntersectsWith(second))
                 .Select(second => (first, second)));
         intersectingPairs.Should().BeEmpty();
+    }
+
+    [TestCaseSource(nameof(ManyRectanglesCases))]
+    public void PutNextRectangle_ShouldPlaceEachRectangleAdjacentToPreviousOnes(IReadOnlyList<Size> sizes)
+    {
+        var rectangles = sizes.Select(layouter.PutNextRectangle).ToList();
+
+        var rectanglesWithoutNeighbours = rectangles
+            .Where((rectangle, index) => index > 0
+                && !rectangles.Take(index).Any(previous => rectangle.IsAdjacentTo(previous)));
+        rectanglesWithoutNeighbours.Should().BeEmpty();
+    }
+
+    [TestCaseSource(nameof(ManyRectanglesCases))]
+    public void PutNextRectangle_ShouldFormDenseCloud(IReadOnlyList<Size> sizes)
+    {
+        var rectangles = sizes.Select(layouter.PutNextRectangle).ToList();
+
+        rectangles.GetDensity(DefaultCenter).Should().BeGreaterThanOrEqualTo(MinDensity);
+    }
+
+    [TestCaseSource(nameof(ManyRectanglesCases))]
+    public void PutNextRectangle_ShouldFormCloudCloseToCircle(IReadOnlyList<Size> sizes)
+    {
+        var rectangles = sizes.Select(layouter.PutNextRectangle).ToList();
+
+        var radii = rectangles.GetRadiiInEvenlySpacedDirections(DefaultCenter, DirectionsCount);
+        radii.Max().Should().BeLessThanOrEqualTo(radii.Min() * MaxRadiiRatio);
     }
 
     private static IEnumerable<TestCaseData> ManyRectanglesCases()
