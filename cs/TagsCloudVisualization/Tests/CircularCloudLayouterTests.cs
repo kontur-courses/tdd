@@ -24,16 +24,11 @@ public class CircularCloudLayouterTests
         rectangle.Should().Be(new Rectangle(expectedRectangleX, expectedRectangleY, width, height));
     }
 
-
     private static IEnumerable TwoRectanglesCases
     {
-        get
-        {
-            yield return new TestCaseData(new Size(1, 1), new Size(1, 1)).SetName("Two simple rectangles");
-        }
+        get { yield return new TestCaseData(new Size(1, 1), new Size(1, 1)).SetName("Two simple rectangles"); }
     }
-    
-    
+
     [TestCaseSource(nameof(TwoRectanglesCases))]
     public void PutNextRectangle_DoesNotOverlapsFirstRectangle(Size size1, Size size2)
     {
@@ -41,12 +36,10 @@ public class CircularCloudLayouterTests
         var zeroCenter = new Point();
         var layouter = new CircularCloudLayouter(zeroCenter);
         var firstRectangle = layouter.PutNextRectangle(size1);
-        
+
         //Act
         var secondRectange = layouter.PutNextRectangle(size2);
-        
+
         firstRectangle.IntersectsWith(secondRectange).Should().Be(false);
     }
-    
-    
 }

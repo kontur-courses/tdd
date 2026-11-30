@@ -49,7 +49,6 @@ public class ArchimedSearchSpiral(Point spiralCenter) : ISearch
         return radialGrowthPerRadian;
     }
 
-
     /// <summary>Вычисляет значение в радианах θ, на которое поворачивается спираль.</summary>
     /// <param name="radial">Текущий радиус спирали</param>
     /// <param name="radialGrowthPerRadian">Параметр в уравнении архимедовой спирали: r = a · θ</param>
@@ -65,7 +64,6 @@ public class ArchimedSearchSpiral(Point spiralCenter) : ISearch
 
     private static bool IntersectsAny(Rectangle candidate, IReadOnlyList<Rectangle> placedRectangles) =>
         placedRectangles.Any(r => r.IntersectsWith(candidate));
-
 
     private PointF GetSpiralPoint(double radial, double angle)
     {

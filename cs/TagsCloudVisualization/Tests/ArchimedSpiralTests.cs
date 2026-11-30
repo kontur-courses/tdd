@@ -7,5 +7,4 @@ namespace TagsCloudVisualization.Tests;
 
 public class ArchimedSpiralTests
 {
-    
 }
