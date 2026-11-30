@@ -2,6 +2,7 @@
 using FluentAssertions;
 using NUnit.Framework;
 using NUnit.Framework.Interfaces;
+using TagCloudVisualization.Geometry;
 using TagCloudVisualization.Visualization;
 
 namespace TagCloudVisualization.Tests;
@@ -27,17 +28,14 @@ public class CircularCloudLayouter_Should
     {
         var context = TestContext.CurrentContext;
         
-        // if (context.Result.Outcome.Status != TestStatus.Failed) 
-        //     return;
-        
-        if (layouter.Rectangles.Count == 0) 
+        if (context.Result.Outcome.Status != TestStatus.Failed || layouter.Rectangles.Count == 0) 
             return;
 
-        var path = Path.Combine("images", $"{context.Test.Name}.png");
+        var path = Path.Combine(context.WorkDirectory, $"{context.Test.Name}.png");
         var image = CloudRenderer.Render(layouter.Rectangles);
-        CloudImageSaver.Save(image, path);
-
-        Console.WriteLine($"Tag cloud visualization saved to file {path}");
+        
+        var fullPath = CloudImageSaver.Save(image, path);
+        Console.WriteLine($"Tag cloud visualization saved to file {fullPath}");
     }
 
     [Test]
@@ -103,7 +101,7 @@ public class CircularCloudLayouter_Should
             .Select(layouter.PutNextRectangle)
             .ToArray();
         
-        var bounds = GetBounds(rectangles);
+        var bounds = rectangles.GetBounds();
 
         var aspectRatio = (double)bounds.Width / bounds.Height;
 
@@ -125,7 +123,7 @@ public class CircularCloudLayouter_Should
         var rectanglesArea = rectangles.Sum(
             r => (double)r.Width * r.Height);
 
-        var bounds = GetBounds(rectangles);
+        var bounds = rectangles.GetBounds();
 
         var boundingArea = (double)bounds.Width * bounds.Height;
 
@@ -146,7 +144,7 @@ public class CircularCloudLayouter_Should
             .Select(layouter.PutNextRectangle)
             .ToArray();
         
-        var bounds = GetBounds(rectangles);
+        var bounds = rectangles.GetBounds();
         
         var boundsCenterX = bounds.Left + bounds.Width / 2.0;
         var boundsCenterY = bounds.Top + bounds.Height / 2.0;
@@ -161,19 +159,5 @@ public class CircularCloudLayouter_Should
         var rect = layouter.PutNextRectangle(new Size(0, 0));
 
         rect.Size.Should().Be(Size.Empty);
-    }
-
-    private static Rectangle GetBounds(Rectangle[] rectangles)
-    {
-        var left = rectangles.Min(r => r.Left);
-        var top = rectangles.Min(r => r.Top);
-        var right = rectangles.Max(r => r.Right);
-        var bottom = rectangles.Max(r => r.Bottom);
-
-        return new Rectangle(
-            left,
-            top,
-            right - left,
-            bottom - top);
     }
 }

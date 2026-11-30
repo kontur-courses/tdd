@@ -5,10 +5,11 @@ namespace TagCloudVisualization.Visualization;
 
 public static class CloudImageSaver
 {
-    public static void Save(Bitmap bitmap, string path)
+    public static string Save(Bitmap bitmap, string path)
     {
         var fullPath = Path.GetFullPath(path);
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
         bitmap.Save(fullPath, ImageFormat.Png);
+        return fullPath;
     }
 }
