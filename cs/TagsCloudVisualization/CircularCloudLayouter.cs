@@ -11,13 +11,13 @@ public class CircularCloudLayouter : ICloudLayouter
 {
     public Point Center { get; }
     private readonly List<Rectangle> rectangles;
-    private readonly ISearch spiral;
+    private readonly IRectanglePositionFinder spiral;
 
     public CircularCloudLayouter(Point center)
     {
         Center = center;
         rectangles = [];
-        spiral = new ArchimedSearchSpiral(Center);
+        spiral = new ArchimedSpiralPositionFinder(Center);
     }
 
     public Rectangle PutNextRectangle(Size rectangleSize)

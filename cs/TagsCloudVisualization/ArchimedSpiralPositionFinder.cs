@@ -2,12 +2,12 @@ using System.Drawing;
 
 namespace TagsCloudVisualization;
 
-interface ISearch
+interface IRectanglePositionFinder
 {
     public Point GetNextRectanglePosition(Size rectangleSize, IReadOnlyList<Rectangle> placedRectangles);
 }
 
-public class ArchimedSearchSpiral(Point spiralCenter) : ISearch
+public class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePositionFinder
 {
     public PointF SpiralCenter { get; } = spiralCenter;
     private const double SearchStepPixels = 2.0;
