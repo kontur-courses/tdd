@@ -6,6 +6,18 @@ public class ArchimedeanSpiralGenerator : ISpiralGenerator
 {
     public ArchimedeanSpiralGenerator(Point center, double spiralStep = 0.5, double angleStep = 0.05)
     {
+        if (!double.IsFinite(spiralStep) || spiralStep <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(spiralStep),
+                "Spiral step must be a positive finite number.");
+        }
+
+        if (!double.IsFinite(angleStep) || angleStep <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(angleStep),
+                "Angle step must be a positive finite number.");
+        }
+
         Center = center;
         SpiralStep = spiralStep;
         AngleStep = angleStep;
@@ -14,6 +26,7 @@ public class ArchimedeanSpiralGenerator : ISpiralGenerator
     public double SpiralStep { get; }
 
     public double AngleStep { get; }
+
     public Point Center { get; }
 
     public IEnumerable<Point> GetPoints()

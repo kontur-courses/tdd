@@ -8,6 +8,30 @@ namespace TagsCloudVisualization.Tests;
 [TestFixture]
 public class ArchimedeanSpiralGenerator_Tests
 {
+    [TestCase(0)]
+    [TestCase(-0.5)]
+    [TestCase(double.NaN)]
+    [TestCase(double.PositiveInfinity)]
+    [TestCase(double.NegativeInfinity)]
+    public void Constructor_InvalidSpiralStep_ThrowsArgumentOutOfRangeException(double invalidSpiralStep)
+    {
+        var act = () => new ArchimedeanSpiralGenerator(new Point(0, 0), spiralStep: invalidSpiralStep);
+
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [TestCase(0)]
+    [TestCase(-0.05)]
+    [TestCase(double.NaN)]
+    [TestCase(double.PositiveInfinity)]
+    [TestCase(double.NegativeInfinity)]
+    public void Constructor_InvalidAngleStep_ThrowsArgumentOutOfRangeException(double invalidAngleStep)
+    {
+        var act = () => new ArchimedeanSpiralGenerator(new Point(0, 0), angleStep: invalidAngleStep);
+
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
     [TestCase(0, 0)]
     [TestCase(100, -50)]
     public void GetPoints_FirstPoint_ReturnsCenter(int centerX, int centerY)
