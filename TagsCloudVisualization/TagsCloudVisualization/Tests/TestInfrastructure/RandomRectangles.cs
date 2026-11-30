@@ -2,12 +2,17 @@
 
 namespace TagsCloudVisualization.Tests.TestInfrastructure
 {
-	internal static class RandomRectangles
+	public static class RandomRectangles
 	{
-		// TODO: фабрика случайных размеров с фиксированным seed
-		public static Size RandomSize(int maxWidth, int maxHeight)
+		private static readonly Random _random = new(42);
+		// фабрика случайных размеров с фиксированным seed
+		public static Size RandomSize(int minWidth, int minHeight,
+			int maxWidth, int maxHeight)
 		{
-			throw new NotImplementedException();
+			var width = _random.Next(minWidth, maxWidth);
+			var height = _random.Next(minHeight, maxHeight);
+
+			return new Size(width, height);
 		}
 	}
 }

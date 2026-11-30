@@ -1,9 +1,10 @@
 ﻿using System.Drawing;
+using SkiaSharp;
 
 namespace TagsCloudVisualization.Visualization
 {
 	public interface ICloudRenderer
 	{
-		Bitmap Render(IReadOnlyList<Rectangle> rectangles, Size canvasSize, Color color);
+		SKBitmap Render(IReadOnlyList<Rectangle> rectangles, Size canvasSize, Color color);
 	}
 }
