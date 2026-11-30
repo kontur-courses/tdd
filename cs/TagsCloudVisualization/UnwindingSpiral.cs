@@ -40,7 +40,7 @@ public sealed class UnwindingSpiral
 
     private static void ValidatePositive(double value, string parameterName)
     {
-        if (double.IsNaN(value) || value <= 0)
+        if (!double.IsFinite(value) || value <= 0)
             throw new ArgumentOutOfRangeException(parameterName, $"{parameterName} must be positive");
     }
 }
