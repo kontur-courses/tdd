@@ -10,11 +10,10 @@ namespace TagsCloudVisualization.Tests;
 public class CircularCloudLayouterTests
 {
     [Test]
-    public void PutNextRectangle_FirstRectangleIsCenteredAtCloudCenter()
+    public void ShouldCenterFirstRectangle_WhenFirstRectangleIsPlaced()
     {
-        var center = new Point(100, 100);
         var rectangleSize = new Size(40, 20);
-        var layouter = new CircularCloudLayouter(center);
+        var layouter = CreateLayouter();
 
         var rectangle = layouter.PutNextRectangle(rectangleSize);
 
@@ -22,9 +21,9 @@ public class CircularCloudLayouterTests
     }
 
     [Test]
-    public void PutNextRectangle_SecondRectangleDoesNotIntersectFirst()
+    public void ShouldNotIntersectFirstRectangle_WhenSecondRectangleIsPlaced()
     {
-        var layouter = new CircularCloudLayouter(new Point(100, 100));
+        var layouter = CreateLayouter();
 
         var first = layouter.PutNextRectangle(new Size(40, 20));
         var second = layouter.PutNextRectangle(new Size(30, 10));
@@ -33,9 +32,9 @@ public class CircularCloudLayouterTests
     }
 
     [Test]
-    public void PutNextRectangle_DoesNotIntersectAnyPreviouslyPlacedRectangle()
+    public void ShouldNotIntersectPreviouslyPlacedRectangles_WhenSeveralArePlaced()
     {
-        var layouter = new CircularCloudLayouter(new Point(100, 100));
+        var layouter = CreateLayouter();
 
         var sizes = new[]
         {
@@ -61,11 +60,11 @@ public class CircularCloudLayouterTests
     }
 
     [Test]
-    public void PutNextRectangle_SquareRectanglesProduceApproximatelySquareBounds()
+    public void ShouldProduceApproximatelySquareCloud_WhenEqualSquaresArePlaced()
     {
         const int rectangleCount = 50;
         var rectangleSize = new Size(20, 20);
-        var layouter = new CircularCloudLayouter(new Point(500, 500));
+        var layouter = CreateLayouter(new Point(500, 500));
 
         var rectangles = PlaceRectangles(
             layouter,
@@ -75,15 +74,16 @@ public class CircularCloudLayouterTests
         var bounds = GetBoundingRectangle(rectangles);
         var aspectRatio = (double)bounds.Width / bounds.Height;
 
+        // Допускается небольшая асимметрия из-за дискретного размещения на спирали, но не явно вытянутые облака
         Assert.That(aspectRatio, Is.InRange(0.85, 1.18));
     }
 
     [Test]
-    public void PutNextRectangle_PacksRectanglesIntoCompactArea()
+    public void ShouldKeepCloudDense_WhenEqualSquaresArePlaced()
     {
         const int rectangleCount = 50;
         var rectangleSize = new Size(20, 20);
-        var layouter = new CircularCloudLayouter(new Point(500, 500));
+        var layouter = CreateLayouter(new Point(500, 500));
 
         var rectangles = PlaceRectangles(
             layouter,
@@ -97,62 +97,41 @@ public class CircularCloudLayouterTests
         var boundingArea = (long)bounds.Width * bounds.Height;
         var density = (double)occupiedArea / boundingArea;
 
+        // Раскладка из 50 квадратов имеет плотность примерно 0.69, поэтому поставил порог в 0.55 как запас
         Assert.That(density, Is.GreaterThanOrEqualTo(0.55));
     }
 
     [Test]
-    public void PutNextRectangle_SecondRectangleCannotMoveCloserWithoutIntersectingFirst()
+    public void ShouldPlaceSecondRectangleAdjacentToFirst_WhenFreeSpaceIsAvailable()
     {
-        var center = new Point(100, 100);
-        var layouter = new CircularCloudLayouter(center);
+        var layouter = CreateLayouter();
 
         var first = layouter.PutNextRectangle(new Size(40, 20));
         var second = layouter.PutNextRectangle(new Size(30, 10));
 
-        var currentDistance = GetDistanceSquared(second, center);
-        var hasCloserPosition = false;
-
-        for (var offsetX = -1; offsetX <= 1; offsetX++)
-        {
-            for (var offsetY = -1; offsetY <= 1; offsetY++)
-            {
-                if (offsetX == 0 && offsetY == 0)
-                    continue;
-
-                var candidate = new Rectangle(
-                    second.X + offsetX,
-                    second.Y + offsetY,
-                    second.Width,
-                    second.Height);
-
-                if (GetDistanceSquared(candidate, center) >= currentDistance)
-                    continue;
-
-                hasCloserPosition = true;
-
-                Assert.That(candidate.IntersectsWith(first),Is.True, "A closer position should intersect the first rectangle.");
-            }
-        }
-
-        Assert.That(hasCloserPosition, Is.True);
+        Assert.That(second.Top, Is.EqualTo(first.Bottom));
+        Assert.That(second.Left, Is.LessThan(first.Right));
+        Assert.That(second.Right, Is.GreaterThan(first.Left));
     }
 
     [TestCase(0, 10)]
     [TestCase(10, 0)]
     [TestCase(-1, 10)]
     [TestCase(10, -1)]
-    public void PutNextRectangle_ThrowsWhenRectangleSizeIsInvalid(int width, int height)
+    public void ShouldThrowArgumentOutOfRangeException_WhenRectangleDimensionsAreNotPositive(int width, int height)
     {
-        var layouter = new CircularCloudLayouter(new Point(100, 100));
+        var layouter = CreateLayouter();
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => layouter.PutNextRectangle(new Size(width, height)));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => layouter.PutNextRectangle(new Size(width, height)));
+
+        Assert.That(exception!.ParamName, Is.EqualTo("rectangleSize"));
+        Assert.That(exception.Message, Does.Contain("Rectangle dimensions must be positive."));
     }
 
     [Test]
-    public void PutNextRectangle_InvalidSizeDoesNotChangeLayout()
+    public void ShouldNotChangeLayout_WhenRectangleSizeIsInvalid()
     {
-        var center = new Point(100, 100);
-        var layouter = new CircularCloudLayouter(center);
+        var layouter = CreateLayouter();
 
         Assert.Throws<ArgumentOutOfRangeException>(
             () => layouter.PutNextRectangle(new Size(0, 20)));
@@ -163,9 +142,9 @@ public class CircularCloudLayouterTests
     }
 
     [Test]
-    public void PutNextRectangle_DoesNotIntersectWhenCenterIsNegativeAndSizesGrow()
+    public void ShouldNotIntersectPreviouslyPlacedRectangles_WhenCenterIsNegativeAndSizesVary()
     {
-        var layouter = new CircularCloudLayouter(new Point(-100, -100));
+        var layouter = CreateLayouter(new Point(-100, -100));
 
         var sizes = new[]
         {
@@ -186,10 +165,10 @@ public class CircularCloudLayouterTests
     }
 
     [Test]
-    public void PutNextRectangle_DoesNotIntersectWhenPlacingManyRectangles()
+    public void ShouldNotIntersectPreviouslyPlacedRectangles_WhenManyArePlaced()
     {
         const int rectangleCount = 240;
-        var layouter = new CircularCloudLayouter(new Point(-500, -500));
+        var layouter = CreateLayouter(new Point(-500, -500));
 
         var rectangles = PlaceRectangles(
             layouter,
@@ -200,14 +179,20 @@ public class CircularCloudLayouterTests
     }
     
     [Test]
-    public void ShouldPutNextRectangle_WhenFirstRectangleCannotBeRepresentedAtCenter()
+    public void ShouldThrowArgumentException_WhenFirstRectangleCannotBeRepresentedAtCenter()
     {
-        var layouter = new CircularCloudLayouter(new Point(int.MinValue, 0));
+        var layouter = CreateLayouter(new Point(int.MinValue, 0));
 
         var exception = Assert.Throws<ArgumentException>(
             () => layouter.PutNextRectangle(new Size(2, 2)));
 
-        Assert.That(exception!.Message, Does.Contain("cannot be represented"));
+        Assert.That(exception!.ParamName, Is.EqualTo("rectangleSize"));
+        Assert.That(exception.Message, Does.Contain("The rectangle cannot be represented at the specified center"));
+    }
+
+    private static CircularCloudLayouter CreateLayouter(Point? center = null)
+    {
+        return new CircularCloudLayouter(center ?? new Point(100, 100));
     }
 
     private static Rectangle[] PlaceRectangles(CircularCloudLayouter layouter, Size size, int count)
@@ -220,22 +205,14 @@ public class CircularCloudLayouterTests
         return rectangles;
     }
 
-    private static Rectangle GetBoundingRectangle(IReadOnlyList<Rectangle> rectangles)
+    private static Rectangle GetBoundingRectangle(IReadOnlyCollection<Rectangle> rectangles)
     {
-        var bounds = rectangles[0];
+        var left = rectangles.Min(rectangle => rectangle.Left);
+        var top = rectangles.Min(rectangle => rectangle.Top);
+        var right = rectangles.Max(rectangle => rectangle.Right);
+        var bottom = rectangles.Max(rectangle => rectangle.Bottom);
 
-        for (var i = 1; i < rectangles.Count; i++)
-            bounds = Rectangle.Union(bounds, rectangles[i]);
-
-        return bounds;
-    }
-
-    private static double GetDistanceSquared(Rectangle rectangle, Point center)
-    {
-        var deltaX = rectangle.X + rectangle.Width / 2.0 - center.X;
-        var deltaY = rectangle.Y + rectangle.Height / 2.0 - center.Y;
-
-        return deltaX * deltaX + deltaY * deltaY;
+        return Rectangle.FromLTRB(left, top, right, bottom);
     }
 
     private static void AssertNoIntersections(IReadOnlyList<Rectangle> rectangles)
