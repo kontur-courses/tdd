@@ -24,7 +24,7 @@ internal class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePosi
     private IEnumerable<PointF> GetSpiralPoints(Size rectangleSize)
     {
         var radialGrowthPerRadian = GetSpiralStretchingSpeed(rectangleSize);
-        var angleRadians = Math.PI * 0;
+        double angleRadians = 0;
 
         while (true)
         {
