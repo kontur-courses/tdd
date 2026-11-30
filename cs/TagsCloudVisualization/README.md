@@ -1,8 +1,9 @@
 Изображения сохраняются в bin/Debug/net8.0-windows/images
+Для сохранения в корне проекта TagsCloudVisualization необходимо запустить через dotnet run
 
 **Облако из квадратов**
-![Облако из квадратов](bin/Debug/net8.0-windows/images/squares.png)
+![Облако из квадратов](images/squares.png)
 **Облако из широких прямоугольников**
-![Облако из широких прямоугольников](bin/Debug/net8.0-windows/images/long_rects.png)
+![Облако из широких прямоугольников](images/long_rects.png)
 **Облако из прямоугольников с рандомными сторонами**
-![Облако из прямоугольников с рандомными сторонами](bin/Debug/net8.0-windows/images/random_rects.png)
+![Облако из прямоугольников с рандомными сторонами](images/random_rects.png)
