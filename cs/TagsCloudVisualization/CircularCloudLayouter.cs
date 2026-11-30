@@ -51,6 +51,11 @@ public class CircularCloudLayouter(ICenterPointProvider provider)
         rectangles.Add(potentialRectangle);
         return potentialRectangle;
     }
+
+    public IEnumerable<Rectangle> GetInsertedRectangles()
+    {
+        return rectangles.AsReadOnly();
+    }
     
     private static Point GetRectangleLeftTopPoint(Point rectCenter, Size rectSize)
     {
