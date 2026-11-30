@@ -66,6 +66,9 @@ public class CircularCloudLayouterTests
 
         var rectangles = new List<Rectangle>();
 
+        foreach (var size in sizes)
+            rectangles.Add(PlaceRectangle(layouter, size));
+
         AssertNoIntersections(rectangles);
     }
 
