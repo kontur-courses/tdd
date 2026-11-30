@@ -12,9 +12,7 @@ public class CloudVisualizer
         Point center,
         VisualizationSettings? settings = null)
     {
-        ArgumentNullException.ThrowIfNull(rectangles);
         settings ??= VisualizationSettings.Default;
-        ValidateSettings(settings);
 
         var enclosingRadius = CloudGeometry.GetEnclosingRadius(rectangles, center);
         var bounds = CalculateCanvasBounds(rectangles, center, enclosingRadius, settings);
@@ -68,18 +66,6 @@ public class CloudVisualizer
 
         using var bitmap = Draw(rectangles, center, settings);
         bitmap.Save(filePath, GetImageFormat(filePath));
-    }
-
-    private static void ValidateSettings(VisualizationSettings settings)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(settings.Padding, nameof(settings.Padding));
-        ArgumentOutOfRangeException.ThrowIfNegative(settings.BorderWidth, nameof(settings.BorderWidth));
-        ArgumentNullException.ThrowIfNull(settings.RectangleColors, nameof(settings.RectangleColors));
-
-        if (settings.RectangleColors.Count == 0)
-        {
-            throw new ArgumentException("At least one rectangle color must be provided.", nameof(settings));
-        }
     }
 
     private static Rectangle CalculateCanvasBounds(

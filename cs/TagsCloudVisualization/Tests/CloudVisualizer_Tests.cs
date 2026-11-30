@@ -105,36 +105,6 @@ public class CloudVisualizer_Tests
         bitmap.Height.Should().Be(expectedDimension);
     }
 
-    [Test]
-    public void Draw_NegativePadding_ThrowsArgumentOutOfRangeException()
-    {
-        var settings = new VisualizationSettings { Padding = -1 };
-
-        var act = () => visualizer.Draw([], new Point(0, 0), settings);
-
-        act.Should().Throw<ArgumentOutOfRangeException>();
-    }
-
-    [Test]
-    public void Draw_NegativeBorderWidth_ThrowsArgumentOutOfRangeException()
-    {
-        var settings = new VisualizationSettings { BorderWidth = -0.5f };
-
-        var act = () => visualizer.Draw([], new Point(0, 0), settings);
-
-        act.Should().Throw<ArgumentOutOfRangeException>();
-    }
-
-    [Test]
-    public void Draw_EmptyRectangleColors_ThrowsArgumentException()
-    {
-        var settings = new VisualizationSettings { RectangleColors = [] };
-
-        var act = () => visualizer.Draw([], new Point(0, 0), settings);
-
-        act.Should().Throw<ArgumentException>();
-    }
-
     [TestCase(null)]
     [TestCase("")]
     [TestCase("   ")]
