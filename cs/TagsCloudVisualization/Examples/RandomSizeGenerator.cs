@@ -33,8 +33,8 @@ public sealed class RandomSizeGenerator
 
     private Size GenerateSize()
     {
-        var width = random.Next(minSize.Width, maxSize.Width + 1);
-        var height = random.Next(minSize.Height, maxSize.Height + 1);
+        var width = (int)random.NextInt64(minSize.Width, (long)maxSize.Width + 1);
+        var height = (int)random.NextInt64(minSize.Height, (long)maxSize.Height + 1);
         return new Size(width, height);
     }
 
