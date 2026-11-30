@@ -7,7 +7,7 @@ namespace TagsCloudVisualizationTests;
 
 file static class Sources
 {
-    public static IEnumerable<IEnumerable<Size>> Source_ShouldPutRectanglesCorrectly()
+    public static IEnumerable<IEnumerable<Size>> ShouldPutRectanglesCorrectly()
     {
         yield return [new(5, 4)];
         yield return [new(1, 1), new(5, 4)];
@@ -26,7 +26,7 @@ public class CircularCloudLayouterTests
         _layouter = new CircularCloudLayouter(new Point(0, 0));
     }
 
-    [TestCaseSource(typeof(Sources), nameof(Sources.Source_ShouldPutRectanglesCorrectly))]
+    [TestCaseSource(typeof(Sources), nameof(Sources.ShouldPutRectanglesCorrectly))]
     public void ShouldPutUncollidingRectangles(IEnumerable<Size> sizes)
     {
         List<Rectangle> rectangles = new();
@@ -52,14 +52,17 @@ public class CircularCloudLayouterTests
 
 internal static class TestHelper
 {
-    public static bool CheckIfRectanglesIntersect(IEnumerable<Rectangle> rectangles)
+    public static bool CheckIfRectanglesIntersect(IReadOnlyCollection<Rectangle> rectangles)
     {
         // есть только один прямоугольник - ему не с чем пересекаться
         if (!rectangles.Skip(1).Any()) return false;
-        var rectangleCombinations = new Combinations<Rectangle>(rectangles, 2);
-        foreach (var rectanglePair in rectangleCombinations)
+
+        foreach (var targetRectangle in rectangles)
         {
-            if (rectanglePair[0].IntersectsWith(rectanglePair[1])) return true;
+            foreach (var rectanglePair in rectangles)
+            {
+                if (rectanglePair.IntersectsWith(targetRectangle)) return true;
+            }
         }
         return false;
     }

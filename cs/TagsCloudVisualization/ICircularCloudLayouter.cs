@@ -4,6 +4,6 @@ namespace TagsCloudVisualization;
 
 public interface ICircularCloudLayouter
 {
-    public Point Center { get; }
+    Point Center { get; }
     public Rectangle PutNextRectangle(Size rectangleSize);
 }

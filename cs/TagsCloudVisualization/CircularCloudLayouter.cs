@@ -6,41 +6,45 @@ public class CircularCloudLayouter : ICircularCloudLayouter
 {
     public Point Center { get; }
 
-    private readonly List<Rectangle> _putRectangles = new();
+    private const double Pi = 3.142;
+    private const double DeltaPhiDeg = 5;
+    private const double DeltaPhiRad = DeltaPhiDeg * Pi / 180;
+    private readonly List<Rectangle> _rectangles = new();
     private readonly ArchimedeanSpiral _spiral = new(1);
 
-    public CircularCloudLayouter(Point center)
+    public CircularCloudLayouter(Point center, int spiralStep = 1)
     {
         Center = center;
+        _spiral = new(spiralStep);
     }
 
     public Rectangle PutNextRectangle(Size rectangleSize)
     {
         if (rectangleSize.Width <= 0 || rectangleSize.Height <= 0)
-            throw new ArgumentException("Rectangle size must be positive.", nameof(rectangleSize));
+            throw new ArgumentOutOfRangeException(nameof(rectangleSize), "Rectangle size must be positive.");
 
         Rectangle result;
-        if (_putRectangles.Count == 0)
+        if (_rectangles.Count == 0)
         {
             result = CreateCenteredRectangle(Center, rectangleSize);
         }
         else
         {
-            result = GetNextPosition(deltaPhi: 0.087, rectangleSize);
-            result = MoveToCenterWhilePossible(result, Center);
+            result = GetNextPosition(deltaPhi: DeltaPhiRad, rectangleSize);
+            result = MoveToCenterWhilePossible(result);
         }
-        _putRectangles.Add(result);
+        _rectangles.Add(result);
         return result;
     }
 
-    private Rectangle MoveToCenterWhilePossible(Rectangle rectangle, Point center)
+    private Rectangle MoveToCenterWhilePossible(Rectangle rectangle)
     {
         while (true)
         {
             var rectCenter = rectangle.GetCenter();
 
-            var dx = Math.Sign(center.X - rectCenter.X);
-            var dy = Math.Sign(center.Y - rectCenter.Y);
+            var dx = Math.Sign(Center.X - rectCenter.X);
+            var dy = Math.Sign(Center.Y - rectCenter.Y);
 
             if (dx == 0 && dy == 0)
                 return rectangle;
@@ -95,5 +99,5 @@ public class CircularCloudLayouter : ICircularCloudLayouter
             size.Height);
     }
 
-    private bool HasAnyIntersections(Rectangle rectangle) => _putRectangles.Any(r => r.IntersectsWith(rectangle));
+    private bool HasAnyIntersections(Rectangle rectangle) => _rectangles.Any(r => r.IntersectsWith(rectangle));
 }
