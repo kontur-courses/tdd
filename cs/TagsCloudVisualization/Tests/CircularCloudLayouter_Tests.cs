@@ -1,7 +1,9 @@
 using System.Drawing;
 using FluentAssertions;
 using NUnit.Framework;
+using NUnit.Framework.Interfaces;
 using TagsCloudVisualization.Layout;
+using TagsCloudVisualization.Visualization;
 
 namespace TagsCloudVisualization.Tests;
 
@@ -128,7 +130,7 @@ public class CircularCloudLayouter_Tests
     }
 
     [Test]
-    public void PutNextRectangle_DescendingTagSizes_PacksDenselyWithoutIntersections()
+    public void PutNextRectangle_DescendingTagSizes_DoNotIntersect()
     {
         var sizes = GenerateRandomSizes(150, 7)
             .OrderByDescending(s => s.Width * s.Height)
@@ -137,6 +139,17 @@ public class CircularCloudLayouter_Tests
         var rectangles = PutAll(layouter, sizes);
 
         HasAnyIntersection(rectangles).Should().BeFalse();
+    }
+
+    [Test]
+    public void PutNextRectangle_DescendingTagSizes_PacksDenselyIntoCircularShape()
+    {
+        var sizes = GenerateRandomSizes(150, 7)
+            .OrderByDescending(s => s.Width * s.Height)
+            .ToList();
+
+        var rectangles = PutAll(layouter, sizes);
+
         CloudGeometry.GetCirclePackingDensity(rectangles, defaultCenter).Should().BeGreaterThan(2.0 / Math.PI);
     }
 
