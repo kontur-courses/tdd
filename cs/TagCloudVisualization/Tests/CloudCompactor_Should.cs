@@ -50,4 +50,14 @@ public class CloudCompactor_Should
 
         result.Should().Be(new Rectangle(5, -5, 10, 10));
     }
+    
+    [Test]
+    public void MoveTowardsCenter_OddSizedRectangle_StopsAtHalfPixelFromCenter()
+    {
+        var oddRectangle = new Rectangle(50, 0, 11, 11);
+
+        var result = compactor.MoveTowardsCenter(oddRectangle);
+
+        result.Should().Be(new Rectangle(-5, -5, 11, 11));
+    }
 }
