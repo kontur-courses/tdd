@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
 
 namespace TagsCloudVisualization;
 
@@ -55,8 +54,7 @@ public sealed class CircularCloudLayouter
             previous = shifted;
             shifted = ShiftHorizontallyTowardsCenter(shifted);
             shifted = ShiftVerticallyTowardsCenter(shifted);
-        }
-        while (shifted != previous);
+        } while (shifted != previous);
 
         return shifted;
     }
@@ -85,23 +83,29 @@ public sealed class CircularCloudLayouter
         {
             var distance = (freeDistance + blockedDistance) / 2;
 
-            if (IsPathFree(rectangle, Shift(rectangle, direction, distance)))
-                freeDistance = distance;
-            else
+            if (IsIntersectingWithPlaced(GetPath(rectangle, direction, distance)))
                 blockedDistance = distance;
+            else
+                freeDistance = distance;
         }
 
         return Shift(rectangle, direction, freeDistance);
     }
 
-    private bool IsPathFree(Rectangle from, Rectangle to)
-    {
-        return !IsIntersectingWithPlaced(Rectangle.Union(from, to));
-    }
-
     private bool IsIntersectingWithPlaced(Rectangle rectangle)
     {
-        return placedRectangles.Any(placed => placed.IntersectsWith(rectangle));
+        for (var i = placedRectangles.Count - 1; i >= 0; i--)
+        {
+            if (placedRectangles[i].IntersectsWith(rectangle))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static Rectangle GetPath(Rectangle rectangle, Size direction, int distance)
+    {
+        return Rectangle.Union(rectangle, Shift(rectangle, direction, distance));
     }
 
     private static Rectangle Shift(Rectangle rectangle, Size direction, int distance)

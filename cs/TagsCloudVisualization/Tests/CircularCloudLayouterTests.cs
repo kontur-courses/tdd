@@ -17,6 +17,9 @@ public sealed class CircularCloudLayouterTests
     private const double MinDensity = 0.7;
     private const double MaxRadiiRatio = 1.2;
 
+    private const int PerformanceTestRectanglesCount = 1000;
+    private static readonly TimeSpan MaxPerformanceTestDuration = TimeSpan.FromSeconds(1);
+
     private static readonly Point DefaultCenter = new(400, 300);
 
     private CircularCloudLayouter layouter;
@@ -115,6 +118,21 @@ public sealed class CircularCloudLayouterTests
 
         var radii = rectangles.GetRadiiInEvenlySpacedDirections(DefaultCenter, DirectionsCount);
         radii.Max().Should().BeLessThanOrEqualTo(radii.Min() * MaxRadiiRatio);
+    }
+
+    [Test]
+    public void PutNextRectangle_ShouldPlaceManyRectanglesQuickly()
+    {
+        var sizes = new RandomSizeGenerator(new Size(10, 10), new Size(100, 60), Seed)
+            .Generate(PerformanceTestRectanglesCount);
+
+        var act = () =>
+        {
+            foreach (var size in sizes)
+                layouter.PutNextRectangle(size);
+        };
+
+        act.ExecutionTime().Should().BeLessThan(MaxPerformanceTestDuration);
     }
 
     private static IEnumerable<TestCaseData> ManyRectanglesCases()
