@@ -14,7 +14,7 @@ public class CircularCloudLayouter_Should
 
     private const int CenterOffsetTolerance = 50;
     
-    private const double AspectRatioTolerance = 0.2;
+    private const double MinSymmetryRatio = 0.75;
     
     private static readonly Point Center = new(1000, 1000);
     
@@ -96,16 +96,42 @@ public class CircularCloudLayouter_Should
             .Range(0, 40)
             .Select(i => new Size(50, 50))
             .ToArray();
-        
+    
         var rectangles = sizes
             .Select(layouter.PutNextRectangle)
             .ToArray();
         
-        var bounds = rectangles.GetBounds();
-
-        var aspectRatio = (double)bounds.Width / bounds.Height;
-
-        aspectRatio.Should().BeApproximately(1, AspectRatioTolerance);
+        var centerX = rectangles.Average(r => r.X + r.Width / 2.0);
+        var centerY = rectangles.Average(r => r.Y + r.Height / 2.0);
+        
+        var radii = new List<double>();
+        for (var i = 0; i < 8; i++)
+        {
+            var maxRadius = 0.0;
+            foreach (var rect in rectangles)
+            {
+                var xs = new double[] { rect.X, rect.X + rect.Width };
+                var ys = new double[] { rect.Y, rect.Y + rect.Height };
+            
+                foreach (var x in xs)
+                {
+                    foreach (var y in ys)
+                    {
+                        var dx = x - centerX;
+                        var dy = y - centerY;
+                        
+                        var projection = dx * Math.Cos(i * Math.PI / 4) + dy * Math.Sin(i * Math.PI / 4);
+                        if (projection > maxRadius) 
+                            maxRadius = projection;
+                    }
+                }
+            }
+            radii.Add(maxRadius);
+        }
+        
+        var symmetryRatio = radii.Min() / radii.Max();
+        
+        symmetryRatio.Should().BeGreaterThan(MinSymmetryRatio);
     }
 
     [Test]
