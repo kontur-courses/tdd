@@ -34,6 +34,7 @@ public class CircularCloudLayouter_Tests
     [TestCase(10, 0)]
     [TestCase(-5, 10)]
     [TestCase(10, -5)]
+    [TestCase(-5, -5)]
     [TestCase(0, 0)]
     public void PutNextRectangle_NonPositiveSize_ThrowsArgumentOutOfRangeException(int width, int height)
     {
