@@ -1,17 +1,33 @@
 using System.Drawing;
 using NUnit.Framework;
+using NUnit.Framework.Interfaces;
 
 namespace TagsCloudVisualization.Tests;
 
 [TestFixture]
 public class CircularCloudLayouterTests
 {
+    private readonly List<Rectangle> layout = [];
     private ICloudLayouter defaultLayouter = null!;
 
     [SetUp]
     public void SetUp()
     {
-        defaultLayouter = new CircularCloudLayouter(new Point(100, 100));
+        layout.Clear();
+        defaultLayouter = Track(new CircularCloudLayouter(new Point(100, 100)));
+    }
+
+    [TearDown]
+    public void SaveLayoutOnFailure()
+    {
+        var testContext = TestContext.CurrentContext;
+        if (testContext.Result.Outcome.Status != TestStatus.Failed || !OperatingSystem.IsWindowsVersionAtLeast(6, 1))
+            return;
+
+        var outputDirectory = Directory.CreateDirectory(Path.Combine(testContext.WorkDirectory, "failed-layouts"));
+        var outputPath = Path.Combine(outputDirectory.FullName, $"{testContext.Test.MethodName}-{Guid.NewGuid():N}.png");
+        new PngCloudLayoutRenderer().Save(layout, outputPath);
+        TestContext.Out.WriteLine($"Tag cloud visualization saved to file {outputPath}");
     }
 
     [TestCase(0, 10)]
@@ -32,7 +48,7 @@ public class CircularCloudLayouterTests
     {
         var center = new Point(100, 200);
         var rectangleSize = new Size(20, 10);
-        var layouter = new CircularCloudLayouter(center);
+        var layouter = Track(new CircularCloudLayouter(center));
 
         var rectangle = layouter.PutNextRectangle(rectangleSize);
 
@@ -56,7 +72,7 @@ public class CircularCloudLayouterTests
         var center = new Point(100, 100);
         var positionSource = new FixedPositionSource(Point.Empty, new Point(40, 0));
         var placedRectangles = new PlacedRectangleList();
-        ICloudLayouter layouter = new CircularCloudLayouter(center, positionSource, placedRectangles);
+        var layouter = Track(new CircularCloudLayouter(center, positionSource, placedRectangles));
         var rectangleSize = new Size(10, 10);
         layouter.PutNextRectangle(rectangleSize);
 
@@ -70,7 +86,7 @@ public class CircularCloudLayouterTests
     public void PutNextRectangle_WhenAllCandidatesAreOccupied_ThrowsInvalidOperationException()
     {
         var positionSource = new FixedPositionSource(Point.Empty);
-        var layouter = new CircularCloudLayouter(Point.Empty, positionSource, new PlacedRectangleList());
+        var layouter = Track(new CircularCloudLayouter(Point.Empty, positionSource, new PlacedRectangleList()));
         var rectangleSize = new Size(10, 10);
         layouter.PutNextRectangle(rectangleSize);
 
@@ -122,7 +138,7 @@ public class CircularCloudLayouterTests
         var squareSize = new Size(10, 10);
         const int squareCount = 100;
         var maxDistance = squareSize.Width;
-        var layouter = new CircularCloudLayouter(center);
+        var layouter = Track(new CircularCloudLayouter(center));
 
         var rectangles = Enumerable.Range(0, squareCount)
             .Select(_ => layouter.PutNextRectangle(squareSize))
@@ -149,6 +165,18 @@ public class CircularCloudLayouterTests
         var occupiedArea = rectangles.Sum(rectangle => rectangle.Width * rectangle.Height);
         var boundsArea = (double)bounds.Width * bounds.Height;
         Assert.That(occupiedArea / boundsArea, Is.GreaterThanOrEqualTo(0.5));
+    }
+
+    private ICloudLayouter Track(ICloudLayouter layouter) => new RecordingLayouter(layouter, layout);
+
+    private sealed class RecordingLayouter(ICloudLayouter layouter, List<Rectangle> layout) : ICloudLayouter
+    {
+        public Rectangle PutNextRectangle(Size rectangleSize)
+        {
+            var rectangle = layouter.PutNextRectangle(rectangleSize);
+            layout.Add(rectangle);
+            return rectangle;
+        }
     }
 
     private sealed class FixedPositionSource(params Point[] offsets) : ICandidatePositionSource
