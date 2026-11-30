@@ -17,6 +17,8 @@ public sealed class TagCloudVisualizer
 
     public Bitmap Draw(IReadOnlyList<Rectangle> rectangles)
     {
+        ArgumentNullException.ThrowIfNull(rectangles);
+
         if (rectangles.Count == 0)
             throw new ArgumentException("There are no rectangles to draw", nameof(rectangles));
 
@@ -57,6 +59,10 @@ public sealed class TagCloudVisualizer
 
     private static void ValidateSettings(VisualizationSettings settings)
     {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (settings.FillColors is null)
+            throw new ArgumentNullException(nameof(settings), "Fill colors must not be null");
+
         if (settings.Padding < 0)
             throw new ArgumentOutOfRangeException(nameof(settings), "Padding must not be negative");
         if (settings.FillColors.Count == 0)
