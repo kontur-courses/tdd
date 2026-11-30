@@ -4,14 +4,14 @@ using TagsCloudVisualization;
 
 namespace TagsCloudVisualizationTests;
 
-public class ArchimedeanSpiralTests
+public class ArchimedeanSpiralPointGeneratorTests
 {
-    private ArchimedeanSpiral sut;
+    private ArchimedeanSpiralPointGenerator sut;
     
     [SetUp]
     public void Setup()
     {
-        sut = new  ArchimedeanSpiral();
+        sut = new  ArchimedeanSpiralPointGenerator();
     }
     
     [Test]
