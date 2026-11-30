@@ -5,8 +5,8 @@ using TagsCloudVisualization;
 
 var outputDirectory = Path.GetFullPath(
     Path.Combine(
-        AppContext.BaseDirectory,
-        "..", "..", "..", "..",
+        Environment.CurrentDirectory,
+        "cs",
         "TagsCloudVisualization",
         "images"));
 

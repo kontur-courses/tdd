@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -9,9 +10,12 @@ public class CircularCloudLayouter
 {
     // Радиус спирали увеличивается на половину большей стороны за один оборот, подобрано эмпирически
     private const double SpiralPitchFactor = 0.5;
+    private const double SearchRadiusRoundingAllowance = 2;
 
     private readonly Point center;
     private readonly List<Rectangle> rectangles = new();
+
+    private int largestRectangleSide;
 
     public CircularCloudLayouter(Point center)
     {
@@ -37,14 +41,23 @@ public class CircularCloudLayouter
                     nameof(rectangleSize));
             }
 
-            rectangles.Add(centeredRectangle);
+            AddRectangle(centeredRectangle);
             return centeredRectangle;
         }
 
         var rectangle = FindAvailableRectangle(rectangleSize);
-        rectangles.Add(rectangle);
+        AddRectangle(rectangle);
 
         return rectangle;
+    }
+
+    private void AddRectangle(Rectangle rectangle)
+    {
+        rectangles.Add(rectangle);
+
+        largestRectangleSide = Math.Max(
+            largestRectangleSide,
+            Math.Max(rectangle.Width, rectangle.Height));
     }
 
     private static bool TryCreateCenteredRectangle(Point rectangleCenter, Size size, out Rectangle rectangle)
@@ -97,10 +110,11 @@ public class CircularCloudLayouter
 
     private Rectangle FindAvailableRectangle(Size rectangleSize)
     {
-        var spiralPitch = Math.Max(
-            rectangleSize.Width,
-            rectangleSize.Height) * SpiralPitchFactor;
+        var maximumRectangleSide = Math.Max(
+            largestRectangleSide,
+            Math.Max(rectangleSize.Width, rectangleSize.Height));
 
+        var spiralPitch = maximumRectangleSide * SpiralPitchFactor;
         var maximumSearchRadius = GetMaximumSearchRadius(rectangleSize);
 
         foreach (var candidateCenter in ArchimedeanSpiral.GeneratePoints(
@@ -126,7 +140,9 @@ public class CircularCloudLayouter
             (double)rectangleSize.Width * rectangleSize.Width +
             (double)rectangleSize.Height * rectangleSize.Height) / 2;
 
-        return GetFarthestPlacedCornerDistance() + candidateHalfDiagonal + 2;
+        return GetFarthestPlacedCornerDistance()
+            + candidateHalfDiagonal
+            + SearchRadiusRoundingAllowance;
     }
 
     private double GetFarthestPlacedCornerDistance()
@@ -168,20 +184,34 @@ public class CircularCloudLayouter
 
     private Rectangle MoveTowardsCenter(Rectangle rectangle)
     {
-        var nextRectangle = FindClosestAvailableNeighbor(rectangle);
+        var maximumRectangleSide = Math.Max(
+            largestRectangleSide,
+            Math.Max(rectangle.Width, rectangle.Height));
 
-        while (!nextRectangle.Equals(rectangle))
+        var stepSize = Math.Max(1, maximumRectangleSide / 2);
+
+        while (stepSize > 0)
         {
-            rectangle = nextRectangle;
-            nextRectangle = FindClosestAvailableNeighbor(rectangle);
+            var closestPosition = FindClosestAvailablePosition(rectangle, stepSize);
+
+            if (!closestPosition.Equals(rectangle))
+            {
+                rectangle = closestPosition;
+                continue;
+            }
+
+            if (stepSize == 1)
+                break;
+
+            stepSize = Math.Max(1, stepSize / 2);
         }
 
         return rectangle;
     }
 
-    private Rectangle FindClosestAvailableNeighbor(Rectangle rectangle)
+    private Rectangle FindClosestAvailablePosition(Rectangle rectangle, int stepSize)
     {
-        var closestRectangle = rectangle;
+        var closestPosition = rectangle;
         var closestDistance = GetDistanceSquared(rectangle);
 
         for (var offsetX = -1; offsetX <= 1; offsetX++)
@@ -191,7 +221,11 @@ public class CircularCloudLayouter
                 if (offsetX == 0 && offsetY == 0)
                     continue;
 
-                if (!TryOffsetRectangle(rectangle, offsetX, offsetY, out var candidate))
+                if (!TryOffsetRectangle(
+                        rectangle,
+                        offsetX * stepSize,
+                        offsetY * stepSize,
+                        out var candidate))
                     continue;
 
                 var candidateDistance = GetDistanceSquared(candidate);
@@ -200,11 +234,11 @@ public class CircularCloudLayouter
                     OverlapsPlacedRectangle(candidate))
                     continue;
 
-                closestRectangle = candidate;
+                closestPosition = candidate;
                 closestDistance = candidateDistance;
             }
         }
 
-        return closestRectangle;
+        return closestPosition;
     }
 }

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -24,12 +23,15 @@ public static class TagCloudSvgRenderer
         "#4F46E5"
     };
 
-    public static void Save(
-        IReadOnlyList<Rectangle> rectangles,
-        string filePath,
-        string title)
+    public static void Save(IReadOnlyList<Rectangle> rectangles, string filePath, string title)
     {
         ArgumentNullException.ThrowIfNull(rectangles);
+
+        foreach (var rectangle in rectangles)
+        {
+            if (rectangle.Width <= 0 || rectangle.Height <= 0)
+                throw new ArgumentException("Rectangle dimensions must be positive", nameof(rectangles));
+        }
 
         if (rectangles.Count == 0)
             throw new ArgumentException("At least one rectangle is required", nameof(rectangles));
