@@ -2,9 +2,9 @@ using System.Drawing;
 
 namespace TagsCloudVisualization.Layout;
 
-public class ArchimedeanSpiralGen : ISpiralGen
+public class ArchimedeanSpiralGenerator : ISpiralGenerator
 {
-    public ArchimedeanSpiralGen(Point center, double spiralStep = 0.5, double angleStep = 0.05)
+    public ArchimedeanSpiralGenerator(Point center, double spiralStep = 0.5, double angleStep = 0.05)
     {
         Center = center;
         SpiralStep = spiralStep;

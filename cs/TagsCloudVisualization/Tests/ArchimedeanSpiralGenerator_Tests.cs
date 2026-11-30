@@ -6,14 +6,14 @@ using TagsCloudVisualization.Layout;
 namespace TagsCloudVisualization.Tests;
 
 [TestFixture]
-public class ArchimedeanSpiralGen_Tests
+public class ArchimedeanSpiralGenerator_Tests
 {
     [TestCase(0, 0)]
     [TestCase(100, -50)]
     public void GetPoints_FirstPoint_ReturnsCenter(int centerX, int centerY)
     {
         var center = new Point(centerX, centerY);
-        var spiral = new ArchimedeanSpiralGen(center);
+        var spiral = new ArchimedeanSpiralGenerator(center);
 
         var firstPoint = spiral.GetPoints().First();
 
@@ -23,7 +23,7 @@ public class ArchimedeanSpiralGen_Tests
     [Test]
     public void GetPoints_ConsecutivePoints_DoesNotRepeat()
     {
-        var spiral = new ArchimedeanSpiralGen(new Point(0, 0));
+        var spiral = new ArchimedeanSpiralGenerator(new Point(0, 0));
 
         var points = spiral.GetPoints().Take(200).ToList();
 
@@ -37,7 +37,7 @@ public class ArchimedeanSpiralGen_Tests
     public void GetPoints_MultipleTurns_VisitsAllQuadrantsAroundCenter()
     {
         var center = new Point(50, -30);
-        var spiral = new ArchimedeanSpiralGen(center);
+        var spiral = new ArchimedeanSpiralGenerator(center);
 
         var points = spiral.GetPoints().Take(500).ToList();
 
@@ -51,14 +51,20 @@ public class ArchimedeanSpiralGen_Tests
     public void GetPoints_MultiplePoints_ExpandsFromCenter()
     {
         var center = new Point(0, 0);
-        var spiral = new ArchimedeanSpiralGen(center);
+        var spiral = new ArchimedeanSpiralGenerator(center);
+        // Округление координат до целых (Point) может давать отклонение расстояния до центра не более sqrt(2).
+        var maxRoundingError = Math.Sqrt(2);
 
         var points = spiral.GetPoints().Take(1000).ToList();
 
-        var nearDistance = CloudUtils.Distance(points[10], center);
-        var midDistance = CloudUtils.Distance(points[200], center);
-        var farDistance = CloudUtils.Distance(points[^1], center);
-        midDistance.Should().BeGreaterThan(nearDistance);
-        farDistance.Should().BeGreaterThan(midDistance);
+        var maxDistance = 0.0;
+        foreach (var point in points)
+        {
+            var distance = CloudUtils.Distance(point, center);
+            distance.Should().BeGreaterOrEqualTo(maxDistance - maxRoundingError);
+            maxDistance = Math.Max(maxDistance, distance);
+        }
+
+        maxDistance.Should().BeGreaterThan(0);
     }
 }

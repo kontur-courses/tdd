@@ -5,17 +5,18 @@ namespace TagsCloudVisualization.Layout;
 public class CircularCloudLayouter
 {
     private readonly List<Rectangle> rectangles = new();
-    private readonly ISpiralGen spiral;
+     private readonly IEnumerator<Point> spiralPoints;
 
     public CircularCloudLayouter(Point center)
-        : this(new ArchimedeanSpiralGen(center))
+        : this(new ArchimedeanSpiralGenerator(center))
     {
     }
 
-    public CircularCloudLayouter(ISpiralGen spiral)
+    public CircularCloudLayouter(ISpiralGenerator spiral)
     {
-        this.spiral = spiral;
+        ArgumentNullException.ThrowIfNull(spiral);
         Center = spiral.Center;
+        spiralPoints = spiral.GetPoints().GetEnumerator();
     }
 
     public Point Center { get; }
@@ -38,9 +39,9 @@ public class CircularCloudLayouter
 
     private Rectangle FindFirstFreeRectangleOnSpiral(Size size)
     {
-        foreach (var point in spiral.GetPoints())
+        while (spiralPoints.MoveNext())
         {
-            var candidate = RectangleExtensions.FromCenter(point, size);
+            var candidate = RectangleExtensions.FromCenter(spiralPoints.Current, size);
             if (!candidate.IntersectsWithAny(rectangles))
             {
                 return candidate;
