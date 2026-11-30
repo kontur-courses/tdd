@@ -73,7 +73,9 @@ public sealed class TagCloudVisualizerTests
 
         using var image = visualizer.Draw(rectangles);
 
-        image.Size.Should().Be(expectedSize);
+        image.Size
+            .Should()
+            .Be(expectedSize);
     }
 
     [Test]
@@ -83,7 +85,11 @@ public sealed class TagCloudVisualizerTests
 
         using var image = visualizer.Draw([rectangle]);
 
-        image.GetPixel(0, 0).ToArgb().Should().Be(Settings.BackgroundColor.ToArgb());
+        image
+            .GetPixel(0, 0)
+            .ToArgb()
+            .Should()
+            .Be(Settings.BackgroundColor.ToArgb());
     }
 
     [Test]
@@ -97,7 +103,9 @@ public sealed class TagCloudVisualizerTests
 
         var colors = rectangles.Select(rectangle => GetCloudPixel(image, rectangle.GetCenter()).ToArgb());
 
-        colors.Should().Equal(expectedColors);
+        colors
+            .Should()
+            .Equal(expectedColors);
     }
 
     [Test]
@@ -110,7 +118,9 @@ public sealed class TagCloudVisualizerTests
 
         var cornerColors = corners.Select(corner => GetCloudPixel(image, corner).ToArgb());
 
-        cornerColors.Should().OnlyContain(color => color == Settings.BorderColor.ToArgb());
+        cornerColors
+            .Should()
+            .OnlyContain(color => color == Settings.BorderColor.ToArgb());
     }
 
     private static Color GetCloudPixel(Bitmap image, Point cloudPoint)

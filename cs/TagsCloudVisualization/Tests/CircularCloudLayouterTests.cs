@@ -94,7 +94,9 @@ public sealed class CircularCloudLayouterTests
 
         var rectangle = PutRectangle(new Size(30, 20));
 
-        rectangle.Should().Be(expected);
+        rectangle
+            .Should()
+            .Be(expected);
     }
 
     [Test]
@@ -104,7 +106,10 @@ public sealed class CircularCloudLayouterTests
 
         var rectangles = PutRectangles(sizes);
 
-        rectangles.Select(rectangle => rectangle.Size).Should().Equal(sizes);
+        rectangles
+            .Select(rectangle => rectangle.Size)
+            .Should()
+            .Equal(sizes);
     }
 
     [TestCaseSource(nameof(ManyRectanglesCases))]
@@ -115,7 +120,7 @@ public sealed class CircularCloudLayouterTests
         var intersectingPairs = rectangles
             .SelectMany((first, index) => rectangles
                 .Skip(index + 1)
-                .Where(second => first.IntersectsWith(second))
+                .Where(first.IntersectsWith)
                 .Select(second => (first, second)));
         intersectingPairs.Should().BeEmpty();
     }
@@ -127,8 +132,12 @@ public sealed class CircularCloudLayouterTests
 
         var rectanglesWithoutNeighbours = rectangles
             .Where((rectangle, index) => index > 0
-                && !rectangles.Take(index).Any(previous => rectangle.IsAdjacentTo(previous)));
-        rectanglesWithoutNeighbours.Should().BeEmpty();
+                && !rectangles
+                    .Take(index)
+                    .Any(previous => rectangle.IsAdjacentTo(previous)));
+        rectanglesWithoutNeighbours
+            .Should()
+            .BeEmpty();
     }
 
     [TestCaseSource(nameof(ManyRectanglesCases))]
@@ -136,7 +145,10 @@ public sealed class CircularCloudLayouterTests
     {
         var rectangles = PutRectangles(sizes);
 
-        rectangles.GetDensity(DefaultCenter).Should().BeGreaterThanOrEqualTo(MinDensity);
+        rectangles
+            .GetDensity(DefaultCenter)
+            .Should()
+            .BeGreaterThanOrEqualTo(MinDensity);
     }
 
     [TestCaseSource(nameof(ManyRectanglesCases))]
@@ -145,18 +157,24 @@ public sealed class CircularCloudLayouterTests
         var rectangles = PutRectangles(sizes);
 
         var radii = rectangles.GetRadiiInEvenlySpacedDirections(DefaultCenter, DirectionsCount);
-        radii.Max().Should().BeLessThanOrEqualTo(radii.Min() * MaxRadiiRatio);
+        radii
+            .Max()
+            .Should()
+            .BeLessThanOrEqualTo(radii.Min() * MaxRadiiRatio);
     }
 
     [Test]
     public void PutNextRectangle_ShouldPlaceManyRectanglesQuickly()
     {
-        var sizes = new RandomSizeGenerator(new Size(10, 10), new Size(100, 60), Seed)
+        var sizes = new RandomSizeGenerator(new Size(10, 10), 
+                new Size(100, 60), Seed)
             .Generate(PerformanceTestRectanglesCount);
 
         var act = () => { PutRectangles(sizes); };
 
-        act.ExecutionTime().Should().BeLessThan(MaxPerformanceTestDuration);
+        act.ExecutionTime()
+            .Should()
+            .BeLessThan(MaxPerformanceTestDuration);
     }
 
     private Rectangle PutRectangle(Size rectangleSize)
@@ -168,7 +186,9 @@ public sealed class CircularCloudLayouterTests
 
     private List<Rectangle> PutRectangles(IEnumerable<Size> rectangleSizes)
     {
-        return rectangleSizes.Select(PutRectangle).ToList();
+        return rectangleSizes
+            .Select(PutRectangle)
+            .ToList();
     }
 
     private static bool IsCurrentTestFailed()
@@ -191,12 +211,14 @@ public sealed class CircularCloudLayouterTests
 
     private static string GetSafeFileName(string testName)
     {
-        return string.Join("_", testName.Split(Path.GetInvalidFileNameChars()));
+        return string
+            .Join("_", testName.Split(Path.GetInvalidFileNameChars()));
     }
 
     private static IEnumerable<TestCaseData> ManyRectanglesCases()
     {
-        var randomSizes = new RandomSizeGenerator(new Size(10, 10), new Size(100, 60), Seed)
+        var randomSizes = new RandomSizeGenerator(new Size(10, 10), 
+                new Size(100, 60), Seed)
             .Generate(1000);
 
         yield return new TestCaseData(Enumerable.Repeat(new Size(20, 20), 200).ToList())

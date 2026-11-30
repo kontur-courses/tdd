@@ -15,7 +15,9 @@ public sealed class RectangleExtensionsTests
 
         var center = rectangle.GetCenter();
 
-        center.Should().Be(new Point(5, 40));
+        center
+            .Should()
+            .Be(new Point(5, 40));
     }
 
     [Test]
@@ -25,7 +27,9 @@ public sealed class RectangleExtensionsTests
 
         var center = rectangle.GetCenter();
 
-        center.Should().Be(new Point(2, 3));
+        center
+            .Should()
+            .Be(new Point(2, 3));
     }
 
     [Test]
@@ -37,7 +41,9 @@ public sealed class RectangleExtensionsTests
 
         var boundingBox = rectangles.GetBoundingBox();
 
-        boundingBox.Should().Be(expected);
+        boundingBox
+            .Should()
+            .Be(expected);
     }
 
     [Test]

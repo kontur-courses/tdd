@@ -61,7 +61,9 @@ public sealed class RandomSizeGeneratorTests
 
         var sizes = generator.Generate(count);
 
-        sizes.Should().HaveCount(count);
+        sizes
+            .Should()
+            .HaveCount(count);
     }
 
     [Test]

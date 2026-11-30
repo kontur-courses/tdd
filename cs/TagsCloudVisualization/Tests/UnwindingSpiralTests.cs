@@ -42,9 +42,13 @@ public sealed class UnwindingSpiralTests
         var center = new Point(centerX, centerY);
         var spiral = new UnwindingSpiral();
 
-        var firstPoint = spiral.GeneratePoints(center).First();
+        var firstPoint = spiral
+            .GeneratePoints(center)
+            .First();
 
-        firstPoint.Should().Be(center);
+        firstPoint
+            .Should()
+            .Be(center);
     }
 
     [Test]
@@ -62,8 +66,12 @@ public sealed class UnwindingSpiralTests
 
         var expectedPoints = expectedOffsetsFromCenter.Select(offset => center + offset);
 
-        var points = spiral.GeneratePoints(center).Take(expectedOffsetsFromCenter.Length);
+        var points = spiral
+            .GeneratePoints(center)
+            .Take(expectedOffsetsFromCenter.Length);
 
-        points.Should().Equal(expectedPoints);
+        points
+            .Should()
+            .Equal(expectedPoints);
     }
 }
