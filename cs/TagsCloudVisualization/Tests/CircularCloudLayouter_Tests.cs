@@ -8,15 +8,15 @@ namespace TagsCloudVisualization.Tests;
 [TestFixture]
 public class CircularCloudLayouter_Tests
 {
+    private Point defaultCenter;
+    private CircularCloudLayouter layouter = null!;
+
     [SetUp]
     public void SetUp()
     {
         defaultCenter = new Point(0, 0);
         layouter = new CircularCloudLayouter(defaultCenter);
     }
-
-    private Point defaultCenter;
-    private CircularCloudLayouter layouter = null!;
 
     [TestCase(0, 0)]
     [TestCase(120, -80)]
@@ -82,7 +82,7 @@ public class CircularCloudLayouter_Tests
 
         var firstRectangle = layouter.PutNextRectangle(size);
 
-        CloudUtils.Distance(firstRectangle.GetCenter(), center).Should().BeLessThan(1.0);
+        CloudGeometry.Distance(firstRectangle.GetCenter(), center).Should().BeLessThan(1.0);
     }
 
     [Test]
@@ -104,7 +104,7 @@ public class CircularCloudLayouter_Tests
         var first = layouter.PutNextRectangle(size);
         var second = layouter.PutNextRectangle(size);
 
-        CloudUtils.GetGapBetween(first, second).Should().Be(0);
+        GetGapBetween(first, second).Should().Be(0);
     }
 
     [Test]
@@ -114,7 +114,7 @@ public class CircularCloudLayouter_Tests
 
         var rectangles = PutAll(layouter, sizes);
 
-        CloudUtils.HasAnyIntersection(rectangles).Should().BeFalse();
+        HasAnyIntersection(rectangles).Should().BeFalse();
     }
 
     [Test]
@@ -124,7 +124,7 @@ public class CircularCloudLayouter_Tests
 
         var rectangles = PutAll(layouter, sizes);
 
-        CloudUtils.HasAnyIntersection(rectangles).Should().BeFalse();
+        HasAnyIntersection(rectangles).Should().BeFalse();
     }
 
     [Test]
@@ -136,8 +136,8 @@ public class CircularCloudLayouter_Tests
 
         var rectangles = PutAll(layouter, sizes);
 
-        CloudUtils.HasAnyIntersection(rectangles).Should().BeFalse();
-        CloudUtils.GetCirclePackingDensity(rectangles, defaultCenter).Should().BeGreaterThan(2.0 / Math.PI);
+        HasAnyIntersection(rectangles).Should().BeFalse();
+        CloudGeometry.GetCirclePackingDensity(rectangles, defaultCenter).Should().BeGreaterThan(2.0 / Math.PI);
     }
 
     [TestCase(0, 0)]
@@ -150,9 +150,9 @@ public class CircularCloudLayouter_Tests
 
         var rectangles = PutAll(layouter, sizes);
 
-        var boundingBox = CloudUtils.GetBoundingBox(rectangles);
-        var cloudRadius = CloudUtils.GetMaxDistanceFromCenter(rectangles, center);
-        var centerOffset = CloudUtils.Distance(boundingBox.GetCenter(), center);
+        var boundingBox = CloudGeometry.GetBoundingBox(rectangles);
+        var cloudRadius = CloudGeometry.GetEnclosingRadius(rectangles, center);
+        var centerOffset = CloudGeometry.Distance(boundingBox.GetCenter(), center);
         centerOffset.Should().BeLessOrEqualTo(cloudRadius * 0.15);
     }
 
@@ -163,8 +163,8 @@ public class CircularCloudLayouter_Tests
 
         var rectangles = PutAll(layouter, sizes);
 
-        var boundingBox = CloudUtils.GetBoundingBox(rectangles);
-        CloudUtils.GetAspectRatio(boundingBox).Should().BeGreaterOrEqualTo(0.85);
+        var boundingBox = CloudGeometry.GetBoundingBox(rectangles);
+        CloudGeometry.GetAspectRatio(boundingBox).Should().BeGreaterOrEqualTo(0.85);
     }
 
     [Test]
@@ -178,7 +178,7 @@ public class CircularCloudLayouter_Tests
         // Превышение этого предела доказывает одновременно
         // высокую плотность упаковки и скруглённую (не квадратную) форму облака.
         var maxPossibleRectangleInCircleDensity = 2.0 / Math.PI;
-        var density = CloudUtils.GetCirclePackingDensity(rectangles, defaultCenter);
+        var density = CloudGeometry.GetCirclePackingDensity(rectangles, defaultCenter);
         density.Should().BeGreaterThan(maxPossibleRectangleInCircleDensity);
     }
 
@@ -200,5 +200,35 @@ public class CircularCloudLayouter_Tests
         }
 
         return sizes;
+    }
+
+    private static bool HasAnyIntersection(IReadOnlyList<Rectangle> rectangles)
+    {
+        for (var i = 0; i < rectangles.Count; i++)
+        {
+            for (var j = i + 1; j < rectangles.Count; j++)
+            {
+                if (rectangles[i].IntersectsWith(rectangles[j]))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static double GetGapBetween(Rectangle a, Rectangle b)
+    {
+        if (a.IntersectsWith(b))
+        {
+            var overlapX = Math.Min(a.Right, b.Right) - Math.Max(a.Left, b.Left);
+            var overlapY = Math.Min(a.Bottom, b.Bottom) - Math.Max(a.Top, b.Top);
+            return -Math.Min(overlapX, overlapY);
+        }
+
+        var dx = Math.Max(0, Math.Max(a.Left - b.Right, b.Left - a.Right));
+        var dy = Math.Max(0, Math.Max(a.Top - b.Bottom, b.Top - a.Bottom));
+        return Math.Sqrt(dx * dx + dy * dy);
     }
 }

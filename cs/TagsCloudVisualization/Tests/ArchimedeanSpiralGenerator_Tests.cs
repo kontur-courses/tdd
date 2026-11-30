@@ -60,7 +60,7 @@ public class ArchimedeanSpiralGenerator_Tests
         var maxDistance = 0.0;
         foreach (var point in points)
         {
-            var distance = CloudUtils.Distance(point, center);
+            var distance = CloudGeometry.Distance(point, center);
             distance.Should().BeGreaterOrEqualTo(maxDistance - maxRoundingError);
             maxDistance = Math.Max(maxDistance, distance);
         }
