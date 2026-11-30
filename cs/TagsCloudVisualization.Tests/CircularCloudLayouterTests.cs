@@ -1,6 +1,7 @@
 using System.Drawing;
 using AwesomeAssertions;
 using FakeItEasy;
+using NUnit.Framework.Interfaces;
 
 namespace TagsCloudVisualization.Tests;
 
@@ -10,6 +11,7 @@ public class CircularCloudLayouterTests
 {
     private readonly Point defaultCenter = new Point(10, 10);
     private readonly Size defaultSize = new Size(4, 2);
+    private CircularCloudLayouter? layouter;
 
     [TestCase(6, 10, 3, 3)] // четные стороны
     public void CircularCloudLayouter_PutsFirstRectangleInCenter_WhenSidesAreEven(
@@ -29,7 +31,7 @@ public class CircularCloudLayouterTests
         int width, int height, string expectedParamName)
     {
         var provider = A.Fake<ICenterPointProvider>();
-        var layouter = new CircularCloudLayouter(provider);
+        layouter = new CircularCloudLayouter(provider);
 
         var action = () => layouter.PutNextRectangle(new Size(width, height));
 
@@ -41,7 +43,7 @@ public class CircularCloudLayouterTests
     public void CircularCloudLayouter_CallsProviderForFirstRectangle()
     {
         var provider = A.Fake<ICenterPointProvider>();
-        var layouter = new CircularCloudLayouter(provider);
+        layouter = new CircularCloudLayouter(provider);
 
         layouter.PutNextRectangle(defaultSize);
 
@@ -60,7 +62,7 @@ public class CircularCloudLayouterTests
                 firstCenter,
                 farawayPoint
             );
-        var layouter = new CircularCloudLayouter(provider);
+        layouter = new CircularCloudLayouter(provider);
 
         _ = layouter.PutNextRectangle(size);
         var secondRectangle = layouter.PutNextRectangle(size);
@@ -86,13 +88,32 @@ public class CircularCloudLayouterTests
         A.CallTo(() => provider.GetNextCenterPosition())
             .Returns(conflictingPoint).Twice();
         
-        var layouter = new CircularCloudLayouter(provider);
+        layouter = new CircularCloudLayouter(provider);
 
         var firstRect = layouter.PutNextRectangle(bigSize);
         var secondRect = layouter.PutNextRectangle(bigSize);
 
         secondRect.GetCenter().Should().NotBe(conflictingPoint);
         firstRect.IntersectsWith(secondRect).Should().BeFalse();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        var context = TestContext.CurrentContext;
+        
+        if (layouter == null)
+            return;
+        
+        if (context.Result.Outcome.Status != TestStatus.Failed) 
+            return;
+        
+        var directory = TestContext.CurrentContext.WorkDirectory;
+        var testImagesDirectory = "failed-layouts";
+        var testName = TestContext.CurrentContext.Test.Name;
+        var path = Path.Combine(directory, testImagesDirectory, testName + ".png");
+        if (RectangleCloudRenderer.TryDrawWithDefaultSettings(layouter, path))
+            TestContext.Progress.WriteLine($"Tag cloud visualization saved to file {path}");
     }
 
     private static void AssertFirstRectangleInCenter(

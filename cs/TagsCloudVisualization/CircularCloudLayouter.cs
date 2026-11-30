@@ -52,7 +52,7 @@ public class CircularCloudLayouter(ICenterPointProvider provider)
         return potentialRectangle;
     }
 
-    public IEnumerable<Rectangle> GetInsertedRectangles()
+    public IReadOnlyList<Rectangle> GetInsertedRectangles()
     {
         return rectangles.AsReadOnly();
     }
