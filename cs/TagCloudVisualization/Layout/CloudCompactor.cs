@@ -17,7 +17,17 @@ public class CloudCompactor(Point center, RectangleCollisionIndex index)
 
     private bool TryShift(ref Rectangle rect, int dx, int dy)
     {
-        throw new NotImplementedException();
+        if (dx == 0 && dy == 0) 
+            return false;
+        
+        var shifted = rect; 
+        shifted.Offset(dx, dy);
+        
+        if (!index.IsFree(shifted)) 
+            return false;
+        
+        rect = shifted;
+        return true;
     }
 
     private Point Center(Rectangle rect) 
