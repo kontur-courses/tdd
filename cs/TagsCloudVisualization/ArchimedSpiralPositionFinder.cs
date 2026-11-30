@@ -1,11 +1,7 @@
 using System.Drawing;
+using TagsCloudVisualization.Interfaces;
 
 namespace TagsCloudVisualization;
-
-interface IRectanglePositionFinder
-{
-    Point GetNextRectanglePosition(Size rectangleSize, IReadOnlyList<Rectangle> placedRectangles);
-}
 
 internal class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePositionFinder
 {
@@ -16,7 +12,9 @@ internal class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePosi
     public Point GetNextRectanglePosition(Size rectangleSize, IReadOnlyList<Rectangle> placedRectangles)
     {
         if (rectangleSize.Height <= 0 || rectangleSize.Width <= 0)
-            throw new ArgumentException("Rectangle's size must be positive integer!");
+            throw new ArgumentOutOfRangeException(nameof(rectangleSize), rectangleSize,
+                "Rectangle's size must be positive integer!");
+
         if (placedRectangles.Count == 0) return GetRectangleLeftTop(SpiralCenter, rectangleSize);
 
         return GetSpiralPoints(rectangleSize).Select(spiralPoint => GetRectangleLeftTop(spiralPoint, rectangleSize))

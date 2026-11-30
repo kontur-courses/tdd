@@ -1,11 +1,7 @@
 using System.Drawing;
+using TagsCloudVisualization.Interfaces;
 
 namespace TagsCloudVisualization;
-
-public interface ICloudLayouter
-{
-    Rectangle PutNextRectangle(Size rectangleSize);
-}
 
 public class CircularCloudLayouter : ICloudLayouter
 {
