@@ -26,12 +26,13 @@ public static class Program
 
         var wordSizes = new RandomSizeGenerator(MinWordSize, MaxWordSize, Seed)
             .Generate(RectanglesCount);
+        var wordSizesFromLargest = wordSizes.OrderByDescending(GetArea).ToList();
         var sparseSpiral = new UnwindingSpiral(distanceBetweenTurns: 50, angleStep: 0.5);
 
         GenerateExample(Path.Combine(imagesDirectory, "изображение1.png"), new UnwindingSpiral(),
             wordSizes);
-        GenerateExample(Path.Combine(imagesDirectory, "изображение2.png"), new UnwindingSpiral(),
-            wordSizes.OrderByDescending(GetArea));
+        GenerateExample(Path.Combine(imagesDirectory, "изображение2.png"), new UnwindingSpiral(), wordSizesFromLargest);
+
         GenerateExample(Path.Combine(imagesDirectory, "изображение3.png"), sparseSpiral,
             wordSizes);
     }
