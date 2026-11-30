@@ -11,6 +11,7 @@ internal class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePosi
 {
     internal PointF SpiralCenter { get; } = spiralCenter;
     private const double SearchStepPixels = 2.0;
+    private const double MaxAngleStepRadians = Math.PI / 18;
 
     public Point GetNextRectanglePosition(Size rectangleSize, IReadOnlyList<Rectangle> placedRectangles)
     {
@@ -61,7 +62,7 @@ internal class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePosi
     private static double GetAngleStep(double radial, double radialGrowthPerRadian)
     {
         var angleSpeed = Math.Sqrt(radialGrowthPerRadian * radialGrowthPerRadian + radial * radial);
-        return SearchStepPixels / angleSpeed;
+        return Math.Min(SearchStepPixels / angleSpeed, MaxAngleStepRadians);
     }
 
     private static bool IntersectsAny(Rectangle candidate, IReadOnlyList<Rectangle> placedRectangles) =>
