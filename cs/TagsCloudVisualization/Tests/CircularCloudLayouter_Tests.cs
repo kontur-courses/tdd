@@ -10,6 +10,14 @@ namespace TagsCloudVisualization.Tests;
 [TestFixture]
 public class CircularCloudLayouter_Tests
 {
+    private static readonly VisualizationSettings FailureVisualizationSettings =
+        VisualizationSettings.Default with
+        {
+            DrawCenterMarker = true,
+            DrawEnclosingCircle = true
+        };
+
+    private readonly CloudVisualizer visualizer = new();
     private Point defaultCenter;
     private CircularCloudLayouter layouter = null!;
 
@@ -18,6 +26,25 @@ public class CircularCloudLayouter_Tests
     {
         defaultCenter = new Point(0, 0);
         layouter = new CircularCloudLayouter(defaultCenter);
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        if (TestContext.CurrentContext.Result.Outcome.Status != TestStatus.Failed)
+        {
+            return;
+        }
+
+        var fileName = $"{SanitizeFileName(TestContext.CurrentContext.Test.Name)}.png";
+        var filePath = Path.GetFullPath(Path.Combine(
+            TestContext.CurrentContext.WorkDirectory,
+            "FailedTestsVisualizations",
+            fileName));
+
+        visualizer.SaveToFile(layouter.Rectangles, layouter.Center, filePath, FailureVisualizationSettings);
+        TestContext.AddTestAttachment(filePath, "Tag cloud visualization on test failure");
+        TestContext.Out.WriteLine($"Tag cloud visualization saved to file {filePath}");
     }
 
     [TestCase(0, 0)]
@@ -243,5 +270,11 @@ public class CircularCloudLayouter_Tests
         var dx = Math.Max(0, Math.Max(a.Left - b.Right, b.Left - a.Right));
         var dy = Math.Max(0, Math.Max(a.Top - b.Bottom, b.Top - a.Bottom));
         return Math.Sqrt(dx * dx + dy * dy);
+    }
+
+    private static string SanitizeFileName(string name)
+    {
+        var invalidChars = Path.GetInvalidFileNameChars();
+        return string.Concat(name.Select(c => invalidChars.Contains(c) ? '_' : c));
     }
 }
