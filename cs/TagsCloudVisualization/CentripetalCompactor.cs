@@ -10,8 +10,9 @@ namespace TagsCloudVisualization
         private readonly int maxIterations;
         public CentripetalCompactor(int step = 1, int maxIterations = 10_000)
         {
-            if (step <= 0) throw new ArgumentOutOfRangeException(nameof(step));
-            if (maxIterations <= 0) throw new ArgumentOutOfRangeException(nameof(maxIterations));
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(step);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxIterations);
+
             this.step = step;
             this.maxIterations = maxIterations;
         }
@@ -24,8 +25,8 @@ namespace TagsCloudVisualization
 
             for (var i = 0; i < maxIterations; i++)
             {
-                var afterX = current.TryShift(placed, StepToward(center.X - current.CenterX()), 0);
-                var afterY = afterX.TryShift(placed, 0 ,StepToward(center.Y - afterX.CenterY()));
+                var afterX = TryShift(current, placed, StepToward(center.X - current.CenterX()), 0);
+                var afterY = TryShift(afterX, placed, 0, StepToward(center.Y - afterX.CenterY()));
 
                 if (afterY == current)
                     break;
@@ -40,6 +41,13 @@ namespace TagsCloudVisualization
         private int StepToward(int distanceToCenter) =>
            Math.Sign(distanceToCenter) * Math.Min(step, Math.Abs(distanceToCenter));
 
+        private Rectangle TryShift(Rectangle rectangle, List<Rectangle> placed, int dx, int dy)
+        {
+            var shifted = rectangle;
+            shifted.Offset(dx, dy);
+
+            return placed.Any(other => other.IntersectsWith(shifted)) ? rectangle : shifted;
+        }
 
     }
 }

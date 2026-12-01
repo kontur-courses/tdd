@@ -17,7 +17,7 @@ namespace TagsCloudVisualization
 
         public Visualisator(int padding = 10)
         {
-            if (padding < 0) throw new ArgumentOutOfRangeException(nameof(padding));
+            ArgumentOutOfRangeException.ThrowIfNegative(padding, nameof(padding));
             this.padding = padding;
         }
 

@@ -9,7 +9,7 @@ namespace TagsCloudVisualization
 
         public PlacementStrategy(int maxSpiralSteps = 100_000)
         {
-            if (maxSpiralSteps <= 0) throw new ArgumentOutOfRangeException(nameof(maxSpiralSteps));
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxSpiralSteps);
             this.maxSpiralSteps = maxSpiralSteps;
         }
 

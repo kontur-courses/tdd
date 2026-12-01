@@ -5,7 +5,7 @@ namespace TagsCloudVisualization.Extentsions
 {
     public static class PointExtentsion
     {
-        public static double DistanceBetween(this Point a, Point b)
+        public static double DistanceTo(this Point a, Point b)
         {
             var dx = a.X - b.X;
             var dy = a.Y - b.Y;

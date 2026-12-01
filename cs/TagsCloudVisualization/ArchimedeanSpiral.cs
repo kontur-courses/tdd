@@ -10,8 +10,8 @@ namespace TagsCloudVisualization
 
         public ArchimedeanSpiral(Point center, double radiusStep = 0.5, double angleStep = Math.PI / 32)
         {
-            if (radiusStep <= 0) throw new ArgumentOutOfRangeException(nameof(radiusStep));
-            if (angleStep <= 0) throw new ArgumentOutOfRangeException(nameof(angleStep));
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(radiusStep);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(angleStep);
 
             this.center = center;
             this.radiusStep = radiusStep;

@@ -31,8 +31,9 @@ namespace TagsCloudVisualization
 
         public Rectangle PutNextRectangle(Size rectangleSize)
         {
-            if (rectangleSize.Width <= 0 || rectangleSize.Height <= 0)
-                throw new ArgumentException("Rectangle size must be positive.", nameof(rectangleSize));
+
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rectangleSize.Width);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rectangleSize.Height);
 
             var position = placement.FindPosition(rectangleSize, placed, spiral);
             var compacted = compactor.Compact(position, placed, center);

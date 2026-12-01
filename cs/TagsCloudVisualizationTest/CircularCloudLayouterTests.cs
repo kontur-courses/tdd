@@ -126,7 +126,7 @@ namespace TagsCloudVisualizationTest
 
             var bounds = rectangles.Aggregate(Rectangle.Union);
             var boundsCenter = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
-            boundsCenter.DistanceBetween(center)
+            boundsCenter.DistanceTo(center)
                 .Should().BeLessThan(0.1 * Math.Max(bounds.Width, bounds.Height));
         }
 
@@ -193,7 +193,7 @@ namespace TagsCloudVisualizationTest
             var totalArea = rectangles.Sum(r => r.Width * r.Height);
             var radius = rectangles
                 .SelectMany(Corners)
-                .Max(corner => corner.DistanceBetween(center));
+                .Max(corner => corner.DistanceTo(center));
 
             return totalArea / (Math.PI * radius * radius);
         }

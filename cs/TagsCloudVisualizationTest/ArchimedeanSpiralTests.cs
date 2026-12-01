@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using FluentAssertions;
 using TagsCloudVisualization;
+using TagsCloudVisualization.Extentsions;
 
 namespace TagsCloudVisualizationTest
 {
@@ -45,8 +46,8 @@ namespace TagsCloudVisualizationTest
             var spiral = new ArchimedeanSpiral(center);
             var points = spiral.GetPoints().Take(5_000).ToList();
 
-            var earlyDistance = DistanceBetween(center, points[100]);
-            var lateDistance = DistanceBetween(center, points[4_999]);
+            var earlyDistance = center.DistanceTo(points[100]);
+            var lateDistance = center.DistanceTo(points[4_999]);
 
             lateDistance.Should().BeGreaterThan(earlyDistance);
         }
@@ -90,11 +91,5 @@ namespace TagsCloudVisualizationTest
             create.Should().Throw<ArgumentOutOfRangeException>();
         }
 
-        private static double DistanceBetween(Point a, Point b)
-        {
-            var dx = a.X - b.X;
-            var dy = a.Y - b.Y;
-            return Math.Sqrt(dx * dx + dy * dy);
-        }
     }
 }
