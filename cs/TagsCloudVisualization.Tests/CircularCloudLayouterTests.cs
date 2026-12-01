@@ -102,8 +102,8 @@ public class CircularCloudLayouterTests
         var testName = TestContext.CurrentContext.Test.Name;
         var path = Path.Combine(directory, testImagesDirectory, testName + ".png");
         var renderer = new TagCloudRenderer();
-        if (renderer.TryDraw(layouter.GetInsertedRectangles(), path))
-            TestContext.Progress.WriteLine($"Tag cloud visualization saved to file {path}");
+        renderer.Draw(layouter.GetInsertedRectangles(), path);
+        TestContext.Progress.WriteLine($"Tag cloud visualization saved to file {path}");
     }
 
     private static void AssertFirstRectangleInCenter(

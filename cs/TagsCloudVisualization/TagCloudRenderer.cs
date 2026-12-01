@@ -18,11 +18,11 @@ public sealed class TagCloudRenderer(float penWidth, Color penColor, Color backg
     {
     }
 
-    public bool TryDraw(IEnumerable<Rectangle> rectangles, string path)
+    public void Draw(IEnumerable<Rectangle> rectangles, string path)
     {
         var rectanglesList = rectangles.ToList();
         
-        return TryRenderToFile(
+        RenderToFile(
             rectanglesList,
             penColor,
             penWidth,
@@ -49,7 +49,7 @@ public sealed class TagCloudRenderer(float penWidth, Color penColor, Color backg
         return this;
     }
 
-    private static bool TryRenderToFile(
+    private static void RenderToFile(
         IReadOnlyList<Rectangle> rectangles,
         Color penColor,
         float penWidth,
@@ -58,7 +58,7 @@ public sealed class TagCloudRenderer(float penWidth, Color penColor, Color backg
         string path)
     {
         if (rectangles.Count == 0)
-            return false;
+            return;
 
         var bound = rectangles.GetBoundingRectangle();
 
@@ -84,6 +84,5 @@ public sealed class TagCloudRenderer(float penWidth, Color penColor, Color backg
             Directory.CreateDirectory(directory);
 
         bitmap.Save(path, ImageFormat.Png);
-        return true;
     }
 }
