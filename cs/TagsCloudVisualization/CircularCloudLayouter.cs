@@ -7,7 +7,7 @@ public class CircularCloudLayouter
     private readonly Point center;
     private readonly List<Rectangle> rectangles;
     private readonly IPointGenerator pointGenerator;
-    
+
     public CircularCloudLayouter(Point center) : this(center, new ArchimedeanSpiralPointGenerator()) { }
 
     public CircularCloudLayouter(Point center, IPointGenerator pointGenerator)
@@ -22,17 +22,18 @@ public class CircularCloudLayouter
         foreach (var point in pointGenerator.Generate(center))
         {
             var newRectangle = new Rectangle(
-                point.X - rectangleSize.Width / 2, 
-                point.Y - rectangleSize.Height / 2, 
+                point.X - rectangleSize.Width / 2,
+                point.Y - rectangleSize.Height / 2,
                 rectangleSize.Width,
                 rectangleSize.Height);
-            
+
             if (rectangles.Any(r => r.IntersectsWith(newRectangle)))
                 continue;
-            
+
             rectangles.Add(newRectangle);
             return newRectangle;
         }
+
         return new Rectangle();
     }
 }

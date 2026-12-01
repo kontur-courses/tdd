@@ -5,18 +5,18 @@ namespace TagsCloudVisualization;
 
 public class CloudRenderer
 {
-    private readonly int padding = 20;
+    private const int Padding = 20;
 
     public void Save(List<Rectangle> rectangles, string path)
     {
         var bounds = GetBounds(rectangles);
-        var width = bounds.Width + padding * 2;
-        var height = bounds.Height + padding * 2;
+        var width = bounds.Width + Padding * 2;
+        var height = bounds.Height + Padding * 2;
 
-        var picture = new Bitmap(width, height);
-        var graphics = Graphics.FromImage(picture);
+        using var picture = new Bitmap(width, height);
+        using var graphics = Graphics.FromImage(picture);
 
-        graphics.TranslateTransform(padding - bounds.Left, padding - bounds.Top);
+        graphics.TranslateTransform(Padding - bounds.Left, Padding - bounds.Top);
         graphics.Clear(Color.White);
 
         foreach (var rectangle in rectangles)
@@ -27,7 +27,7 @@ public class CloudRenderer
         picture.Save(path, ImageFormat.Png);
     }
 
-    private Rectangle GetBounds(IReadOnlyList<Rectangle> rectangles)
+    private static Rectangle GetBounds(IReadOnlyList<Rectangle> rectangles)
     {
         if (rectangles.Count == 0)
             return Rectangle.Empty;

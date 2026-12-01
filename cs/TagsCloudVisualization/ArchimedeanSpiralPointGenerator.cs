@@ -4,14 +4,18 @@ namespace TagsCloudVisualization;
 
 public class ArchimedeanSpiralPointGenerator : IPointGenerator
 {
-    public double TurnSpacing { get; init; }
-    public double PointSpacing { get; init; }
-    public double AngleStep { get; init; }
+    public double TurnSpacing { get; }
+    public double AngleStep { get; }
 
-    public ArchimedeanSpiralPointGenerator(double turnSpacing = 5, double pointSpacing = 5, double angleStep = 0.1)
+    public ArchimedeanSpiralPointGenerator(double turnSpacing = 5, double angleStep = 0.1)
     {
+        if (!double.IsFinite(angleStep) || angleStep <= 0)
+            throw new ArgumentOutOfRangeException(nameof(angleStep));
+
+        if (!double.IsFinite(turnSpacing) || turnSpacing <= 0)
+            throw new ArgumentOutOfRangeException(nameof(turnSpacing));
+
         TurnSpacing = turnSpacing;
-        PointSpacing = pointSpacing;
         AngleStep = angleStep;
     }
 
