@@ -67,17 +67,23 @@ public class CircularCloudLayouterTests
     }
 
     [Test]
-    public void CircularCloudLayouter_PutsSecondRectangleWithoutIntersection()
+    public void CircularCloudLayouter_PutsRectanglesWithoutIntersection()
     {
-        var center = new Point(0, 0);
-        var bigSize = new Size(10000, 10000);
-        
-        layouter = new CircularCloudLayouter(center);
+        layouter = new CircularCloudLayouter(new Point(0, 0));
+        var smallSize = new Size(50, 50);
+        var bigSize = new Size(200, 200);
+        var rectanglesAmount = 100;
 
-        var firstRect = layouter.PutNextRectangle(bigSize);
-        var secondRect = layouter.PutNextRectangle(bigSize);
+        var rectangles = new List<Rectangle>();
+        for (var i = 0; i < rectanglesAmount * 2; i++)
+        {
+            rectangles.Add(layouter.PutNextRectangle(smallSize));
+            rectangles.Add(layouter.PutNextRectangle(bigSize));
+        }
 
-        firstRect.IntersectsWith(secondRect).Should().BeFalse();
+        for (var i = 0; i < rectangles.Count; i++)
+            for (var j = i + 1; j < rectangles.Count; j++)
+                rectangles[i].IntersectsWith(rectangles[j]).Should().BeFalse();
     }
 
     [TearDown]
