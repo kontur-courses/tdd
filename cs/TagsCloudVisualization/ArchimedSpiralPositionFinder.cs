@@ -16,7 +16,7 @@ internal class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePosi
         if (rectangleSize.Height <= 0 || rectangleSize.Width <= 0)
             throw new ArgumentOutOfRangeException(nameof(rectangleSize), rectangleSize,
                 "Rectangle's size must be positive integer!");
-        
+
         var startAngle = lastAngleBySize.GetValueOrDefault(rectangleSize);
 
         foreach (var (spiralPoint, angle) in GetSpiralPoints(rectangleSize, startAngle))
@@ -24,11 +24,11 @@ internal class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePosi
             var rectangleLeftTop = GetRectangleLeftTop(spiralPoint, rectangleSize);
             if (grid.IntersectsAny(new Rectangle(rectangleLeftTop, rectangleSize)))
                 continue;
-            
+
             lastAngleBySize[rectangleSize] = angle;
             return rectangleLeftTop;
         }
-        
+
         throw new InvalidOperationException("The spiral is infinite!");
     }
 
