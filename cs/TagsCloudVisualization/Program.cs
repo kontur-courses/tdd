@@ -49,6 +49,6 @@ public static class Program
             layouter.PutNextRectangle(createSize());
 
         var rectangles = layouter.GetInsertedRectangles();
-        renderer.Draw(rectangles, filename);
+        renderer.TryDraw(rectangles, filename);
     }
 }

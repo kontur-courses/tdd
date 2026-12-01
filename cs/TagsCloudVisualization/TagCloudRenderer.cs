@@ -12,11 +12,15 @@ public sealed class TagCloudRenderer(
     private const float DefaultPenWidth = 2f;
     private static readonly Color DefaultPenColor = Color.Red;
 
-    public void Draw(IEnumerable<Rectangle> rectangles, string path)
+    private Color penColor = penColor;
+    private float penWidth = penWidth;
+    private Color backgroundColor = backgroundColor;
+
+    public bool TryDraw(IEnumerable<Rectangle> rectangles, string path)
     {
         var rectanglesList = rectangles.ToList();
         
-        RenderToFile(
+        return TryRenderToFile(
             rectanglesList,
             penColor,
             penWidth,
@@ -30,7 +34,7 @@ public sealed class TagCloudRenderer(
     {
         var rectanglesList = rectangles.ToList();
         
-        RenderToFile(
+        return TryRenderToFile(
             rectanglesList,
             DefaultPenColor,
             DefaultPenWidth,
@@ -38,10 +42,14 @@ public sealed class TagCloudRenderer(
             DefaultPadding, 
             path
         );
-
-        return true;
     }
 
+    public void SetPenColor(Color color) => penColor = color;
+
+    public void SetPenWidth(float width) => penWidth = width;
+
+    public void SetBackgroundColor(Color color) => backgroundColor = color;
+    
     private static Rectangle GetBoundingRectangle(IReadOnlyList<Rectangle> rectangles)
     {
         var leftX = rectangles.Min(r => r.X);
@@ -51,7 +59,7 @@ public sealed class TagCloudRenderer(
         return new Rectangle(new Point(leftX, topY), new Size(rightX - leftX, bottomY - topY));
     }
 
-    private static void RenderToFile(
+    private static bool TryRenderToFile(
         IReadOnlyList<Rectangle> rectangles,
         Color penColor,
         float penWidth,
@@ -60,7 +68,7 @@ public sealed class TagCloudRenderer(
         string path)
     {
         if (rectangles.Count == 0)
-            return;
+            return false;
 
         var bound = GetBoundingRectangle(rectangles);
 
@@ -86,5 +94,6 @@ public sealed class TagCloudRenderer(
             Directory.CreateDirectory(directory);
 
         bitmap.Save(path, ImageFormat.Png);
+        return true;
     }
 }
