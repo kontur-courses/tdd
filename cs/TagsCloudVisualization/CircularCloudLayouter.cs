@@ -1,14 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 
 namespace TagsCloudVisualization;
 
 public sealed class CircularCloudLayouter
 {
+    private const int GridCellSize = 64;
+
     private readonly Point center;
-    private readonly IEnumerator<Point> spiralPoints;
-    private readonly List<Rectangle> placedRectangles = [];
+    private readonly IEnumerator<Point> spiralPointsSource;
+    private readonly List<Point> spiralPoints = [];
+    private readonly List<bool> spiralPointsCovered = [];
+    private readonly List<(Size RectangleSize, int SpiralPointIndex)> foundPlaces = [];
+    private readonly RectangleGrid placedRectangles = new(GridCellSize);
 
     public CircularCloudLayouter(Point center)
         : this(center, new UnwindingSpiral())
@@ -19,31 +25,66 @@ public sealed class CircularCloudLayouter
     {
         this.center = center;
 
-        spiralPoints = spiral.GeneratePoints(center).GetEnumerator();
-
-        spiralPoints.MoveNext();
+        spiralPointsSource = spiral.GeneratePoints(center).GetEnumerator();
     }
 
     public Rectangle PutNextRectangle(Size rectangleSize)
     {
         ValidateSize(rectangleSize);
 
-        var rectangle = ShiftTowardsCenter(FindFreePlaceOnSpiral(rectangleSize));
-        
+        var spiralPointIndex = FindFreeSpiralPointIndex(rectangleSize);
+        foundPlaces.Add((rectangleSize, spiralPointIndex));
+        var rectangle = ShiftTowardsCenter(CreateRectangleAtSpiralPoint(spiralPointIndex, rectangleSize));
+
         placedRectangles.Add(rectangle);
         return rectangle;
     }
 
-    private Rectangle FindFreePlaceOnSpiral(Size rectangleSize)
+    private int FindFreeSpiralPointIndex(Size rectangleSize)
     {
-        var candidate = CreateRectangleWithCenter(spiralPoints.Current, rectangleSize);
-        while (IsIntersectingWithPlaced(candidate))
+        var spiralPointIndex = GetSearchStartIndex(rectangleSize);
+        while (IsSpiralPointCovered(spiralPointIndex)
+            || placedRectangles.IntersectsWithAny(CreateRectangleAtSpiralPoint(spiralPointIndex, rectangleSize)))
+            spiralPointIndex++;
+
+        return spiralPointIndex;
+    }
+
+    private int GetSearchStartIndex(Size rectangleSize)
+    {
+        return foundPlaces
+            .Where(place => place.RectangleSize.Width <= rectangleSize.Width
+                && place.RectangleSize.Height <= rectangleSize.Height)
+            .Select(place => place.SpiralPointIndex)
+            .DefaultIfEmpty(0)
+            .Max();
+    }
+
+    private bool IsSpiralPointCovered(int spiralPointIndex)
+    {
+        var point = GetSpiralPoint(spiralPointIndex);
+        if (!spiralPointsCovered[spiralPointIndex]
+            && placedRectangles.IntersectsWithAny(new Rectangle(point, new Size(1, 1))))
+            spiralPointsCovered[spiralPointIndex] = true;
+
+        return spiralPointsCovered[spiralPointIndex];
+    }
+
+    private Rectangle CreateRectangleAtSpiralPoint(int spiralPointIndex, Size rectangleSize)
+    {
+        return CreateRectangleWithCenter(GetSpiralPoint(spiralPointIndex), rectangleSize);
+    }
+
+    private Point GetSpiralPoint(int index)
+    {
+        while (spiralPoints.Count <= index)
         {
-            spiralPoints.MoveNext();
-            candidate = CreateRectangleWithCenter(spiralPoints.Current, rectangleSize);
+            spiralPointsSource.MoveNext();
+            spiralPoints.Add(spiralPointsSource.Current);
+            spiralPointsCovered.Add(false);
         }
 
-        return candidate;
+        return spiralPoints[index];
     }
 
     private Rectangle ShiftTowardsCenter(Rectangle rectangle)
@@ -84,24 +125,13 @@ public sealed class CircularCloudLayouter
         {
             var distance = (freeDistance + blockedDistance) / 2;
 
-            if (IsIntersectingWithPlaced(GetPath(rectangle, direction, distance)))
+            if (placedRectangles.IntersectsWithAny(GetPath(rectangle, direction, distance)))
                 blockedDistance = distance;
             else
                 freeDistance = distance;
         }
 
         return Shift(rectangle, direction, freeDistance);
-    }
-
-    private bool IsIntersectingWithPlaced(Rectangle rectangle)
-    {
-        for (var i = placedRectangles.Count - 1; i >= 0; i--)
-        {
-            if (placedRectangles[i].IntersectsWith(rectangle))
-                return true;
-        }
-
-        return false;
     }
 
     private static Rectangle GetPath(Rectangle rectangle, Size direction, int distance)
@@ -125,10 +155,9 @@ public sealed class CircularCloudLayouter
     {
         if (rectangleSize.Width <= 0)
             throw new ArgumentOutOfRangeException(nameof(rectangleSize), "Rectangle width must be positive");
-        
+
         if (rectangleSize.Height <= 0)
             throw new ArgumentOutOfRangeException(nameof(rectangleSize),
                 "Rectangle height must be positive");
-        
     }
 }

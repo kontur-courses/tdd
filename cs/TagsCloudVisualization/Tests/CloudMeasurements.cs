@@ -12,8 +12,16 @@ public static class CloudMeasurements
         var rectanglesArea = rectangles.Sum(rectangle => (double)rectangle.Width * rectangle.Height);
 
         var circleRadius = rectangles.SelectMany(GetCorners)
-            .Max(corner => GetDistance(corner, center));
+            .Max(corner => corner.GetDistanceTo(center));
         return rectanglesArea / (Math.PI * circleRadius * circleRadius);
+    }
+
+    public static double GetDistanceTo(this Point point, Point other)
+    {
+        var dx = point.X - other.X;
+
+        var dy = point.Y - other.Y;
+        return Math.Sqrt(dx * dx + dy * dy);
     }
 
     public static IReadOnlyList<double> GetRadiiInEvenlySpacedDirections(
@@ -27,11 +35,6 @@ public static class CloudMeasurements
             .ToList();
     }
 
-    public static bool IsAdjacentTo(this Rectangle rectangle, Rectangle other)
-    {
-        return Rectangle.Inflate(rectangle, 1, 1).IntersectsWith(other);
-    }
-
     private static double GetRadiusInDirection(IEnumerable<Rectangle> rectangles, Point center,
         double angle)
     {
@@ -39,14 +42,6 @@ public static class CloudMeasurements
         return rectangles
             .SelectMany(GetCorners)
             .Max(corner => (corner.X - center.X) * cos + (corner.Y - center.Y) * sin);
-    }
-
-    private static double GetDistance(Point point, Point other)
-    {
-        var dx = point.X - other.X;
-
-        var dy = point.Y - other.Y;
-        return Math.Sqrt(dx * dx + dy * dy);
     }
 
     private static IEnumerable<Point> GetCorners(Rectangle rectangle)

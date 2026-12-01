@@ -15,37 +15,60 @@ public sealed class RandomSizeGeneratorTests
     private static readonly Size MinSize = new(10, 20);
     private static readonly Size MaxSize = new(30, 40);
 
-    [TestCase(0, 20)]
-    [TestCase(10, 0)]
-    [TestCase(-10, 20)]
-    public void Constructor_ShouldThrow_WhenMinSizeIsNotPositive(int minWidth, int minHeight)
+    [TestCase(0)]
+    [TestCase(-10)]
+    public void Generate_ShouldThrow_WhenMinWidthIsNotPositive(int minWidth)
     {
-        var act = () => new RandomSizeGenerator(new Size(minWidth, minHeight), MaxSize, Seed);
+        var act = () => RandomSizeGenerator.Generate(1, MinSize with { Width = minWidth }, MaxSize, Seed);
 
         act.Should()
             .Throw<ArgumentOutOfRangeException>()
             .WithParameterName("minSize")
-            .WithMessage("Min size must be positive*");
+            .WithMessage("Min width must be positive*");
     }
 
-    [TestCase(9, 40)]
-    [TestCase(30, 19)]
-    public void Constructor_ShouldThrow_WhenMaxSizeIsLessThanMinSize(int maxWidth, int maxHeight)
+    [TestCase(0)]
+    [TestCase(-20)]
+    public void Generate_ShouldThrow_WhenMinHeightIsNotPositive(int minHeight)
     {
-        var act = () => new RandomSizeGenerator(MinSize, new Size(maxWidth, maxHeight), Seed);
+        var act = () => RandomSizeGenerator.Generate(1, MinSize with { Height = minHeight }, MaxSize, Seed);
+
+        act.Should()
+            .Throw<ArgumentOutOfRangeException>()
+            .WithParameterName("minSize")
+            .WithMessage("Min height must be positive*");
+    }
+
+    [Test]
+    public void Generate_ShouldThrow_WhenMaxWidthIsLessThanMinWidth()
+    {
+        var maxSize = MaxSize with { Width = MinSize.Width - 1 };
+
+        var act = () => RandomSizeGenerator.Generate(1, MinSize, maxSize, Seed);
 
         act.Should()
             .Throw<ArgumentOutOfRangeException>()
             .WithParameterName("maxSize")
-            .WithMessage("Max size must not be less than min size*");
+            .WithMessage("Max width must not be less than min width*");
+    }
+
+    [Test]
+    public void Generate_ShouldThrow_WhenMaxHeightIsLessThanMinHeight()
+    {
+        var maxSize = MaxSize with { Height = MinSize.Height - 1 };
+
+        var act = () => RandomSizeGenerator.Generate(1, MinSize, maxSize, Seed);
+
+        act.Should()
+            .Throw<ArgumentOutOfRangeException>()
+            .WithParameterName("maxSize")
+            .WithMessage("Max height must not be less than min height*");
     }
 
     [Test]
     public void Generate_ShouldThrow_WhenCountIsNegative()
     {
-        var generator = new RandomSizeGenerator(MinSize, MaxSize, Seed);
-
-        var act = () => generator.Generate(-1);
+        var act = () => RandomSizeGenerator.Generate(-1, MinSize, MaxSize, Seed);
 
         act.Should()
             .Throw<ArgumentOutOfRangeException>()
@@ -57,21 +80,15 @@ public sealed class RandomSizeGeneratorTests
     [TestCase(5)]
     public void Generate_ShouldReturnRequestedNumberOfSizes(int count)
     {
-        var generator = new RandomSizeGenerator(MinSize, MaxSize, Seed);
+        var sizes = RandomSizeGenerator.Generate(count, MinSize, MaxSize, Seed);
 
-        var sizes = generator.Generate(count);
-
-        sizes
-            .Should()
-            .HaveCount(count);
+        sizes.Should().HaveCount(count);
     }
 
     [Test]
     public void Generate_ShouldReturnSizesWithinRange()
     {
-        var generator = new RandomSizeGenerator(MinSize, MaxSize, Seed);
-
-        var sizes = generator.Generate(1000);
+        var sizes = RandomSizeGenerator.Generate(1000, MinSize, MaxSize, Seed);
 
         sizes.Should().OnlyContain(size =>
             size.Width >= MinSize.Width && size.Width <= MaxSize.Width
@@ -81,9 +98,7 @@ public sealed class RandomSizeGeneratorTests
     [Test]
     public void Generate_ShouldIncludeRangeBounds()
     {
-        var generator = new RandomSizeGenerator(new Size(1, 1), new Size(2, 2), Seed);
-
-        var sizes = generator.Generate(100);
+        var sizes = RandomSizeGenerator.Generate(100, new Size(1, 1), new Size(2, 2), Seed);
 
         sizes.Select(size => size.Width).Distinct().Should().BeEquivalentTo([1, 2]);
 
@@ -93,13 +108,9 @@ public sealed class RandomSizeGeneratorTests
     [Test]
     public void Generate_ShouldReturnSameSizes_WhenSeedsAreEqual()
     {
-        var firstGenerator = new RandomSizeGenerator(MinSize, MaxSize, Seed);
+        var firstSizes = RandomSizeGenerator.Generate(10, MinSize, MaxSize, Seed);
 
-        var secondGenerator = new RandomSizeGenerator(MinSize, MaxSize, Seed);
-
-        var firstSizes = firstGenerator.Generate(10);
-
-        var secondSizes = secondGenerator.Generate(10);
+        var secondSizes = RandomSizeGenerator.Generate(10, MinSize, MaxSize, Seed);
 
         firstSizes.Should().Equal(secondSizes);
     }

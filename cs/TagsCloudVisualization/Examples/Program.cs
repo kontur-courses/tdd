@@ -24,8 +24,7 @@ public static class Program
         var imagesDirectory = args.Length > 0 ? args[0] : DefaultImagesDirectory;
         Directory.CreateDirectory(imagesDirectory);
 
-        var wordSizes = new RandomSizeGenerator(MinWordSize, MaxWordSize, Seed)
-            .Generate(RectanglesCount);
+        var wordSizes = RandomSizeGenerator.Generate(RectanglesCount, MinWordSize, MaxWordSize, Seed);
         var wordSizesFromLargest = wordSizes.OrderByDescending(GetArea).ToList();
         var sparseSpiral = new UnwindingSpiral(distanceBetweenTurns: 50, angleStep: 0.5);
 

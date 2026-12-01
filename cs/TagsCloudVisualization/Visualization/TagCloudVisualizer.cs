@@ -10,7 +10,7 @@ public sealed class TagCloudVisualizer
 
     public TagCloudVisualizer(VisualizationSettings settings)
     {
-        ValidateSettings(settings);
+        ArgumentNullException.ThrowIfNull(settings);
 
         this.settings = settings;
     }
@@ -55,17 +55,5 @@ public sealed class TagCloudVisualizer
 
         var border = rectangle with { Width = rectangle.Width - 1, Height = rectangle.Height - 1 };
         graphics.DrawRectangle(borderPen, border);
-    }
-
-    private static void ValidateSettings(VisualizationSettings settings)
-    {
-        ArgumentNullException.ThrowIfNull(settings);
-        if (settings.FillColors is null)
-            throw new ArgumentNullException(nameof(settings), "Fill colors must not be null");
-
-        if (settings.Padding < 0)
-            throw new ArgumentOutOfRangeException(nameof(settings), "Padding must not be negative");
-        if (settings.FillColors.Count == 0)
-            throw new ArgumentException("Fill colors must not be empty", nameof(settings));
     }
 }

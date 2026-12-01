@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using FluentAssertions;
@@ -13,10 +14,10 @@ public sealed class TagCloudVisualizerTests
     private const int Padding = 5;
 
     private static readonly VisualizationSettings Settings = new(
-        BackgroundColor: Color.White,
-        BorderColor: Color.Black,
-        FillColors: [Color.Red, Color.Blue],
-        Padding: Padding);
+        backgroundColor: Color.White,
+        borderColor: Color.Black,
+        fillColors: [Color.Red, Color.Blue],
+        padding: Padding);
 
     private TagCloudVisualizer visualizer;
 
@@ -24,32 +25,6 @@ public sealed class TagCloudVisualizerTests
     public void SetUp()
     {
         visualizer = new TagCloudVisualizer(Settings);
-    }
-
-    [Test]
-    public void Constructor_ShouldThrow_WhenPaddingIsNegative()
-    {
-        var settings = Settings with { Padding = -1 };
-
-        var act = () => new TagCloudVisualizer(settings);
-
-        act.Should()
-            .Throw<ArgumentOutOfRangeException>()
-            .WithParameterName("settings")
-            .WithMessage("Padding must not be negative*");
-    }
-
-    [Test]
-    public void Constructor_ShouldThrow_WhenThereAreNoFillColors()
-    {
-        var settings = Settings with { FillColors = [] };
-
-        var act = () => new TagCloudVisualizer(settings);
-
-        act.Should()
-            .ThrowExactly<ArgumentException>()
-            .WithParameterName("settings")
-            .WithMessage("Fill colors must not be empty*");
     }
 
     [Test]
@@ -73,23 +48,20 @@ public sealed class TagCloudVisualizerTests
 
         using var image = visualizer.Draw(rectangles);
 
-        image.Size
-            .Should()
-            .Be(expectedSize);
+        image.Size.Should().Be(expectedSize);
     }
 
     [Test]
-    public void Draw_ShouldFillBackgroundWithBackgroundColor()
+    public void Draw_ShouldFillEverythingOutsideRectanglesWithBackgroundColor()
     {
-        var rectangle = new Rectangle(0, 0, 10, 10);
+        Rectangle[] rectangles = [new(0, 0, 10, 10), new(20, 0, 10, 10), new(0, 20, 30, 10)];
 
-        using var image = visualizer.Draw([rectangle]);
+        using var image = visualizer.Draw(rectangles);
 
-        image
-            .GetPixel(0, 0)
-            .ToArgb()
-            .Should()
-            .Be(Settings.BackgroundColor.ToArgb());
+        var backgroundColors = GetCloudPoints(image)
+            .Where(point => !rectangles.Any(rectangle => rectangle.Contains(point)))
+            .Select(point => GetCloudPixel(image, point).ToArgb());
+        backgroundColors.Should().OnlyContain(color => color == Settings.BackgroundColor.ToArgb());
     }
 
     [Test]
@@ -103,9 +75,7 @@ public sealed class TagCloudVisualizerTests
 
         var colors = rectangles.Select(rectangle => GetCloudPixel(image, rectangle.GetCenter()).ToArgb());
 
-        colors
-            .Should()
-            .Equal(expectedColors);
+        colors.Should().Equal(expectedColors);
     }
 
     [Test]
@@ -118,13 +88,17 @@ public sealed class TagCloudVisualizerTests
 
         var cornerColors = corners.Select(corner => GetCloudPixel(image, corner).ToArgb());
 
-        cornerColors
-            .Should()
-            .OnlyContain(color => color == Settings.BorderColor.ToArgb());
+        cornerColors.Should().OnlyContain(color => color == Settings.BorderColor.ToArgb());
     }
 
     private static Color GetCloudPixel(Bitmap image, Point cloudPoint)
     {
         return image.GetPixel(cloudPoint.X + Padding, cloudPoint.Y + Padding);
+    }
+
+    private static IEnumerable<Point> GetCloudPoints(Bitmap image)
+    {
+        return Enumerable.Range(0, image.Width)
+            .SelectMany(_ => Enumerable.Range(0, image.Height), (x, y) => new Point(x - Padding, y - Padding));
     }
 }

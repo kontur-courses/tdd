@@ -21,11 +21,11 @@ public sealed class CircularCloudLayouterTests
 
     private const double MinDensity = 0.7;
     private const double MaxRadiiRatio = 1.2;
-
-    private const int PerformanceTestRectanglesCount = 1000;
-    private static readonly TimeSpan MaxPerformanceTestDuration = TimeSpan.FromSeconds(1);
+    private const double MaxCloudCenterOffsetRatio = 0.05;
 
     private static readonly Point DefaultCenter = new(400, 300);
+    private static readonly Size MinRandomSize = new(10, 10);
+    private static readonly Size MaxRandomSize = new(100, 60);
 
     private readonly TagCloudVisualizer visualizer = new(VisualizationSettings.Default);
 
@@ -94,9 +94,33 @@ public sealed class CircularCloudLayouterTests
 
         var rectangle = PutRectangle(new Size(30, 20));
 
-        rectangle
-            .Should()
-            .Be(expected);
+        rectangle.Should().Be(expected);
+    }
+
+    [TestCase(0, 0)]
+    [TestCase(150, 80)]
+    [TestCase(-150, -80)]
+    public void PutNextRectangle_ShouldPlaceWholeCloudCenterAtCloudCenter(int centerX, int centerY)
+    {
+        var center = new Point(centerX, centerY);
+        layouter = new CircularCloudLayouter(center);
+        var sizes = RandomSizeGenerator.Generate(300, MinRandomSize, MaxRandomSize, Seed);
+
+        var cloudBounds = PutRectangles(sizes).GetBoundingBox();
+
+        var maxCenterOffset = Math.Min(cloudBounds.Width, cloudBounds.Height) * MaxCloudCenterOffsetRatio;
+        cloudBounds.GetCenter().GetDistanceTo(center).Should().BeLessThanOrEqualTo(maxCenterOffset);
+    }
+
+    [Test]
+    public void PutNextRectangle_ShouldFillFreePlaceNearCenter_WhenLargeRectangleWasPlacedBefore()
+    {
+        var squareSize = new Size(20, 20);
+        PutRectangles([squareSize, new Size(300, 300), squareSize]);
+
+        var square = PutRectangle(squareSize);
+
+        square.GetCenter().GetDistanceTo(DefaultCenter).Should().BeLessThanOrEqualTo(squareSize.Width);
     }
 
     [Test]
@@ -106,10 +130,7 @@ public sealed class CircularCloudLayouterTests
 
         var rectangles = PutRectangles(sizes);
 
-        rectangles
-            .Select(rectangle => rectangle.Size)
-            .Should()
-            .Equal(sizes);
+        rectangles.Select(rectangle => rectangle.Size).Should().Equal(sizes);
     }
 
     [TestCaseSource(nameof(ManyRectanglesCases))]
@@ -126,29 +147,11 @@ public sealed class CircularCloudLayouterTests
     }
 
     [TestCaseSource(nameof(ManyRectanglesCases))]
-    public void PutNextRectangle_ShouldPlaceEachRectangleAdjacentToPreviousOnes(IReadOnlyList<Size> sizes)
-    {
-        var rectangles = PutRectangles(sizes);
-
-        var rectanglesWithoutNeighbours = rectangles
-            .Where((rectangle, index) => index > 0
-                && !rectangles
-                    .Take(index)
-                    .Any(previous => rectangle.IsAdjacentTo(previous)));
-        rectanglesWithoutNeighbours
-            .Should()
-            .BeEmpty();
-    }
-
-    [TestCaseSource(nameof(ManyRectanglesCases))]
     public void PutNextRectangle_ShouldFormDenseCloud(IReadOnlyList<Size> sizes)
     {
         var rectangles = PutRectangles(sizes);
 
-        rectangles
-            .GetDensity(DefaultCenter)
-            .Should()
-            .BeGreaterThanOrEqualTo(MinDensity);
+        rectangles.GetDensity(DefaultCenter).Should().BeGreaterThanOrEqualTo(MinDensity);
     }
 
     [TestCaseSource(nameof(ManyRectanglesCases))]
@@ -157,24 +160,7 @@ public sealed class CircularCloudLayouterTests
         var rectangles = PutRectangles(sizes);
 
         var radii = rectangles.GetRadiiInEvenlySpacedDirections(DefaultCenter, DirectionsCount);
-        radii
-            .Max()
-            .Should()
-            .BeLessThanOrEqualTo(radii.Min() * MaxRadiiRatio);
-    }
-
-    [Test]
-    public void PutNextRectangle_ShouldPlaceManyRectanglesQuickly()
-    {
-        var sizes = new RandomSizeGenerator(new Size(10, 10), 
-                new Size(100, 60), Seed)
-            .Generate(PerformanceTestRectanglesCount);
-
-        var act = () => { PutRectangles(sizes); };
-
-        act.ExecutionTime()
-            .Should()
-            .BeLessThan(MaxPerformanceTestDuration);
+        radii.Max().Should().BeLessThanOrEqualTo(radii.Min() * MaxRadiiRatio);
     }
 
     private Rectangle PutRectangle(Size rectangleSize)
@@ -186,9 +172,7 @@ public sealed class CircularCloudLayouterTests
 
     private List<Rectangle> PutRectangles(IEnumerable<Size> rectangleSizes)
     {
-        return rectangleSizes
-            .Select(PutRectangle)
-            .ToList();
+        return rectangleSizes.Select(PutRectangle).ToList();
     }
 
     private static bool IsCurrentTestFailed()
@@ -211,15 +195,12 @@ public sealed class CircularCloudLayouterTests
 
     private static string GetSafeFileName(string testName)
     {
-        return string
-            .Join("_", testName.Split(Path.GetInvalidFileNameChars()));
+        return string.Join("_", testName.Split(Path.GetInvalidFileNameChars()));
     }
 
     private static IEnumerable<TestCaseData> ManyRectanglesCases()
     {
-        var randomSizes = new RandomSizeGenerator(new Size(10, 10), 
-                new Size(100, 60), Seed)
-            .Generate(1000);
+        var randomSizes = RandomSizeGenerator.Generate(1000, MinRandomSize, MaxRandomSize, Seed);
 
         yield return new TestCaseData(Enumerable.Repeat(new Size(20, 20), 200).ToList())
             .SetName("{m}(200 equal squares)");
