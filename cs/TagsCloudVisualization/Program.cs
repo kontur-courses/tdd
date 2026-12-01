@@ -29,7 +29,7 @@ public static class Program
         using var bitmap = new Bitmap(1000, 1000);
         using var graphics = Graphics.FromImage(bitmap);
     
-        var renderer = new RectangleCloudRenderer(PenColor, PenWidth, BackgroundColor);
+        var renderer = new TagCloudRenderer(PenColor, PenWidth, BackgroundColor);
 
         var rnd = new Random(RandomSeed);
         

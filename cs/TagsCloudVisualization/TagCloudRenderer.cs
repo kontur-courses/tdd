@@ -3,7 +3,7 @@ using System.Drawing.Imaging;
 
 namespace TagsCloudVisualization;
 
-public sealed class RectangleCloudRenderer(
+public sealed class TagCloudRenderer(
     Color penColor,
     float penWidth,
     Color backgroundColor)

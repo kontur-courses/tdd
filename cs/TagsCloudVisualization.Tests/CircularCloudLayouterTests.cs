@@ -107,7 +107,7 @@ public class CircularCloudLayouterTests
         var testImagesDirectory = "failed-layouts";
         var testName = TestContext.CurrentContext.Test.Name;
         var path = Path.Combine(directory, testImagesDirectory, testName + ".png");
-        if (RectangleCloudRenderer.TryDrawWithDefaultSettings(layouter.GetInsertedRectangles(), path))
+        if (TagCloudRenderer.TryDrawWithDefaultSettings(layouter.GetInsertedRectangles(), path))
             TestContext.Progress.WriteLine($"Tag cloud visualization saved to file {path}");
     }
 
