@@ -42,7 +42,4 @@ public class ArchimedeanSpiral : ICenterPointProvider
         
         return new Point((int)x + center.X, (int)y + center.Y);
     }
-    
-    public static ArchimedeanSpiral CreateDefault(Point center) =>
-        new(center, DefaultAngleStepRadians, DefaultRadiusCoefficient, DefaultStartRadius);
 }

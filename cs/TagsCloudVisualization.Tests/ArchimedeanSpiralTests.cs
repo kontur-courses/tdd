@@ -80,7 +80,7 @@ public class ArchimedeanSpiralTests
     private static ArchimedeanSpiral CreateSpiral(int centerX, int centerY)
     {
         var center = new Point(centerX, centerY);
-        return ArchimedeanSpiral.CreateDefault(center);
+        return new ArchimedeanSpiral(center);
     }
 
     private static ArchimedeanSpiral CreateSpiral(Point center) => CreateSpiral(center.X, center.Y);
