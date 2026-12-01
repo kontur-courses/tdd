@@ -16,7 +16,7 @@ public class CircularCloudLayouterTests
     {
         //Arrange
         var zeroCenter = new Point(centerX, centerY);
-        var layouter = new CircularCloudLayouter(zeroCenter);
+        var layouter = new CircularCloudLayouter(zeroCenter, 5);
         var size = new Size(width, height);
 
         //Act
@@ -36,7 +36,7 @@ public class CircularCloudLayouterTests
     {
         //Arrange
         var zeroCenter = new Point();
-        var layouter = new CircularCloudLayouter(zeroCenter);
+        var layouter = new CircularCloudLayouter(zeroCenter, 5);
         var firstRectangle = layouter.PutNextRectangle(size1);
 
         //Act

@@ -5,32 +5,42 @@ namespace TagsCloudVisualization;
 
 internal class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePositionFinder
 {
+    private readonly Dictionary<Size, double> lastAngleBySize = new();
     internal PointF SpiralCenter { get; } = spiralCenter;
     private const double SearchStepPixels = 2.0;
     private const double MaxAngleStepRadians = Math.PI / 18;
 
-    public Point GetNextRectanglePosition(Size rectangleSize, IReadOnlyList<Rectangle> placedRectangles)
+    public Point GetNextRectanglePosition(Size rectangleSize,
+        IRectangleGrid grid)
     {
         if (rectangleSize.Height <= 0 || rectangleSize.Width <= 0)
             throw new ArgumentOutOfRangeException(nameof(rectangleSize), rectangleSize,
                 "Rectangle's size must be positive integer!");
+        
+        var startAngle = lastAngleBySize.GetValueOrDefault(rectangleSize);
 
-        if (placedRectangles.Count == 0) return GetRectangleLeftTop(SpiralCenter, rectangleSize);
-
-        return GetSpiralPoints(rectangleSize).Select(spiralPoint => GetRectangleLeftTop(spiralPoint, rectangleSize))
-            .First(rectangleLeftTop =>
-                !IntersectsAny(new Rectangle(rectangleLeftTop, rectangleSize), placedRectangles));
+        foreach (var (spiralPoint, angle) in GetSpiralPoints(rectangleSize, startAngle))
+        {
+            var rectangleLeftTop = GetRectangleLeftTop(spiralPoint, rectangleSize);
+            if (grid.IntersectsAny(new Rectangle(rectangleLeftTop, rectangleSize)))
+                continue;
+            
+            lastAngleBySize[rectangleSize] = angle;
+            return rectangleLeftTop;
+        }
+        
+        throw new InvalidOperationException("The spiral is infinite!");
     }
 
-    private IEnumerable<PointF> GetSpiralPoints(Size rectangleSize)
+    private IEnumerable<(PointF, double)> GetSpiralPoints(Size rectangleSize, double startAngle)
     {
         var radialGrowthPerRadian = GetSpiralStretchingSpeed(rectangleSize);
-        double angleRadians = 0;
+        var angleRadians = startAngle;
 
         while (true)
         {
             var radial = radialGrowthPerRadian * angleRadians;
-            yield return GetSpiralPoint(radial, angleRadians);
+            yield return (GetSpiralPoint(radial, angleRadians), angleRadians);
 
             angleRadians += GetAngleStep(radial, radialGrowthPerRadian);
         }
@@ -62,9 +72,6 @@ internal class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePosi
         var angleSpeed = Math.Sqrt(radialGrowthPerRadian * radialGrowthPerRadian + radial * radial);
         return Math.Min(SearchStepPixels / angleSpeed, MaxAngleStepRadians);
     }
-
-    private static bool IntersectsAny(Rectangle candidate, IReadOnlyList<Rectangle> placedRectangles) =>
-        placedRectangles.Any(r => r.IntersectsWith(candidate));
 
     private PointF GetSpiralPoint(double radial, double angle)
     {

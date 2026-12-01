@@ -6,22 +6,22 @@ namespace TagsCloudVisualization;
 public class CircularCloudLayouter : ICloudLayouter
 {
     public Point Center { get; }
-    private readonly List<Rectangle> rectangles;
-    private readonly IRectanglePositionFinder spiral;
+    private readonly IRectanglePositionFinder finder;
+    private IRectangleGrid grid;
 
-    public CircularCloudLayouter(Point center)
+    public CircularCloudLayouter(Point center, int medianRectangleSideLength = 5)
     {
         Center = center;
-        rectangles = [];
-        spiral = new ArchimedSpiralPositionFinder(Center);
+        finder = new ArchimedSpiralPositionFinder(Center);
+        grid = new RectangleGrid(medianRectangleSideLength);
     }
 
     public Rectangle PutNextRectangle(Size rectangleSize)
     {
-        var nextPosition = spiral.GetNextRectanglePosition(rectangleSize, rectangles);
+        var nextPosition = finder.GetNextRectanglePosition(rectangleSize, grid);
 
         var rectangle = new Rectangle(nextPosition, rectangleSize);
-        rectangles.Add(rectangle);
+        grid.Add(rectangle);
         return rectangle;
     }
 }

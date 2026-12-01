@@ -4,5 +4,5 @@ namespace TagsCloudVisualization.Interfaces;
 
 internal interface IRectanglePositionFinder
 {
-    Point GetNextRectanglePosition(Size rectangleSize, IReadOnlyList<Rectangle> placedRectangles);
+    Point GetNextRectanglePosition(Size rectangleSize, IRectangleGrid grid);
 }
