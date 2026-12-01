@@ -1,12 +1,12 @@
 ﻿using System.Drawing;
 using FluentAssertions;
+using NUnit.Framework.Interfaces;
 
 namespace TagsCloudVisualization.Tests;
 
 [TestFixture]
 public class CircularCloudLayouterTests
 {
-    private const int Seed = 452;
     private const double MinFillRatio = 0.5;
     private const double MinAspectRatio = 0.75;
     private const double MaxAspectRatio = 1.35;
@@ -18,6 +18,24 @@ public class CircularCloudLayouterTests
     public void SetUp()
     {
         layouter = new();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        if (TestContext.CurrentContext.Result.Outcome.Status != TestStatus.Failed)
+            return;
+
+        if (layouter is null || layouter.PlacedRectangles.Count == 0)
+            return;
+
+        var fileName = $"{SanitizeFileName(TestContext.CurrentContext.Test.Name)}.png";
+        var outputPath = Path.Combine(TestContext.CurrentContext.WorkDirectory, "FailedVisualizations", fileName);
+        var visualizer = new CircularCloudVisualizer(new() { ShowCenter = true });
+
+        visualizer.SaveToFile(layouter, outputPath);
+
+        TestContext.Out.WriteLine($"Tag cloud visualization saved to file {outputPath}");
     }
 
     [Test]
@@ -147,13 +165,7 @@ public class CircularCloudLayouterTests
 
     private static IEnumerable<TestCaseData> GetRandomRectSizes(int minCount, int maxCount, int minSize, int maxSize)
     {
-        var rnd = new Random(Seed);
-        var rectCount = rnd.Next(minCount, maxCount);
-        var sizes = new List<Size>(rectCount);
-
-        for (var i = 0; i < rectCount; i++)
-            sizes.Add(new(rnd.Next(minSize, maxSize), rnd.Next(minSize, maxSize)));
-
+        var sizes = RectSizesGenerator.GenerateRandom(minCount, maxCount, minSize, maxSize, minSize, maxSize);
         yield return new TestCaseData(sizes).SetName("RandomRectSizesFor_{m}");
     }
 
@@ -197,6 +209,12 @@ public class CircularCloudLayouterTests
         var dx = (double)a.X - b.X;
         var dy = (double)a.Y - b.Y;
         return Math.Sqrt(dx * dx + dy * dy);
+    }
+
+    private static string SanitizeFileName(string name)
+    {
+        var invalidChars = Path.GetInvalidFileNameChars();
+        return string.Concat(name.Select(ch => invalidChars.Contains(ch) ? '_' : ch));
     }
 
 }
