@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
+      <PackageReference Include="SixLabors.ImageSharp.Drawing" Version="3.1.3" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="ImageExamples\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="ImageExamples\cloud1.png" />
+      <None Remove="ImageExamples\EqualSquares1.png" />
+    </ItemGroup>
+
+</Project>
