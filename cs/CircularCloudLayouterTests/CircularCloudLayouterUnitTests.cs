@@ -22,24 +22,6 @@ namespace CircularCloudLayouterTests
             action.Should().Throw<ArgumentOutOfRangeException>();
         }
 
-        [TestCase(100, 50, TestName = "FirstRectangle_100x50")]
-        [TestCase(50, 50, TestName = "FirstRectangle_Square")]
-        [TestCase(20, 200, TestName = "FirstRectangle_Vertical")]
-        [TestCase(200, 20, TestName = "FirstRectangle_Horizontal")]
-        public void PutNextRectangle_ReturnsFirstRectangle_AtCenter(int width, int height)
-        {
-            var center = new Point(0, 0);
-            var layouter = new CircularCloudLayouter(center);
-            var size = new Size(width, height);
-            var expectedRectangle = new Rectangle(-50, -25,
-                                                  size.Width, size.Height);
-
-            var rectangle = layouter.PutNextRectangle(size);
-
-            rectangle.Should()
-                .BeEquivalentTo(expectedRectangle);
-        }
-
         //замечание принято, меняю тест который возвращает Correct rectangle на два теста,
         //которые проверяют размер и координаты. Так полегче из тестов понять требования
         [TestCase(100, 50, TestName = "FirstRectangle_HasExpectedSize")]

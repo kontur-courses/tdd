@@ -7,31 +7,29 @@ namespace TagsCloudVisualization.Models
     {
         private readonly Point center;
         private readonly List<Rectangle> rectangles = new();
+        private int currentStep = 0;
+        private const double angleStep = 0.05;
+        private const double radiusStep = 0.1;
+
         public CircularCloudLayouter(Point center)
         {
             this.center = center;
         }
         public Rectangle PutNextRectangle(Size rectangleSize)
         {
-            if (rectangles.Count == 0) //первый прямоугольник по центру
-            {
-                var firstRectangle = CreateRectangle(rectangleSize, center);
-                rectangles.Add(firstRectangle);
-                return firstRectangle;
-            }
-
-            var step = 0;
+            if (rectangleSize.Width <= 0 || 
+                rectangleSize.Height <= 0)
+                throw new ArgumentOutOfRangeException();    
 
             while(true)
             {
-                var candidateCenter = GetSpiralPoint(step);
+                var candidateCenter = GetSpiralPoint(currentStep);
+                currentStep++;
+
                 var candidateRectangle = CreateRectangle(rectangleSize, candidateCenter);
 
                 if (IntersectAny(candidateRectangle))
-                {
-                    step++;
                     continue;
-                }
 
                 rectangles.Add(candidateRectangle);
                 return candidateRectangle;
@@ -60,8 +58,8 @@ namespace TagsCloudVisualization.Models
 
         private Point GetSpiralPoint(int step)
         {
-            var angle = step * 0.1;
-            var radius = step * 0.5;
+            var angle = step * angleStep;
+            var radius = step * radiusStep;
 
             var x = center.X + radius * Math.Cos(angle);
             var y = center.Y + radius * Math.Sin(angle);
