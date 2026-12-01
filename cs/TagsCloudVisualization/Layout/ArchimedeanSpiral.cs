@@ -10,8 +10,11 @@ public class ArchimedeanSpiral : IPlacementPointSource
 
     public ArchimedeanSpiral(Point center, double spiralStep = 5, double pointSpacing = 2)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(spiralStep);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pointSpacing);
+        if (!double.IsFinite(spiralStep) || spiralStep <= 0)
+            throw new ArgumentOutOfRangeException(nameof(spiralStep));
+
+        if (!double.IsFinite(pointSpacing) || pointSpacing <= 0)
+            throw new ArgumentOutOfRangeException(nameof(pointSpacing));
 
         this.center = center;
         this.spiralStep = spiralStep;
