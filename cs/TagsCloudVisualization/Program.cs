@@ -9,10 +9,6 @@ public static class Program
     private static readonly Color BackgroundColor = Color.FromArgb(253, 240, 213);
     
     private const int RectanglesAmount = 200;
-    private const int MinRandomWidth = 5;
-    private const int MinRandomHeight = 5;
-    private const int MaxRandomHeight = 50;
-    private const int MaxRandomWidth = 50;
     
     private const int RandomSeed = 42;
     
@@ -36,10 +32,7 @@ public static class Program
 
         DrawCloud(renderer, () => SquareSize, SquaresImageFilename);
         DrawCloud(renderer, () => RectangleSize, RectanglesImageFilename);
-        DrawCloud(renderer, () => new Size(
-            rnd.Next(MinRandomWidth, MaxRandomWidth + 1),
-            rnd.Next(MinRandomHeight, MaxRandomHeight + 1)
-        ), RandomRectanglesImageFilename);
+        DrawCloud(renderer, () => RandomRectangleGenerator.Generate(rnd), RandomRectanglesImageFilename);
     }
 
     private static void DrawCloud(
