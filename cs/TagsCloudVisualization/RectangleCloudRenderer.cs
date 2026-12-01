@@ -17,8 +17,6 @@ public sealed class RectangleCloudRenderer(
 
     private static readonly Size _defaultBitmapSize = new Size(800, 800);
     
-    public void Dispose() => pen.Dispose();
-    
     public void Draw(
         Func<Size> createSize, Bitmap bitmap, Graphics graphics, int rectanglesAmount, string filename)
     {
@@ -77,4 +75,6 @@ public sealed class RectangleCloudRenderer(
         var bottomY = rectangles.Max(r => r.Y + r.Height);
         return new Rectangle(new Point(leftX, topY), new Size(rightX - leftX, bottomY - topY));
     }
+    
+    public void Dispose() => pen.Dispose();
 }
