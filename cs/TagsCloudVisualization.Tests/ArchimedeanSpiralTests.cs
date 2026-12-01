@@ -45,7 +45,7 @@ public class ArchimedeanSpiralTests
     [TestCase(0)]
     [TestCase(double.NegativeInfinity)]
     [TestCase(double.PositiveInfinity)]
-    public void Constructor_StepIsNotPositiveOrInfinity_ThrowsArgumentOutOfRangeException(double spiralStep)
+    public void Constructor_StepIsNotPositiveOrInfinite_ThrowsArgumentOutOfRangeException(double spiralStep)
     {
         Action act = () => new ArchimedeanSpiral(Point.Empty, spiralStep: spiralStep);
 
@@ -56,7 +56,7 @@ public class ArchimedeanSpiralTests
     [TestCase(0)]
     [TestCase(double.NegativeInfinity)]
     [TestCase(double.PositiveInfinity)]
-    public void Constructor_PointSpacingIsNotPositiveOrInfinity_ThrowsArgumentOutOfRangeException(double pointSpacing)
+    public void Constructor_PointSpacingIsNotPositiveOrInfinite_ThrowsArgumentOutOfRangeException(double pointSpacing)
     {
         Action act = () => new ArchimedeanSpiral(Point.Empty, pointSpacing: pointSpacing);
 
