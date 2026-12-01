@@ -26,7 +26,12 @@ public static class Program
     
     public static void Main(string[] args)
     {
-        var renderer = new TagCloudRenderer(PenColor, PenWidth, BackgroundColor);
+        var renderer = new TagCloudRenderer(PenWidth, PenColor, BackgroundColor);
+        renderer
+            .SetPenColor(Color.Crimson)
+            .SetBackgroundColor(Color.Wheat)
+            .SetPenWidth(2f);
+        
         var rnd = new Random(RandomSeed);
 
         DrawCloud(renderer, () => SquareSize, SquaresImageFilename);
@@ -42,7 +47,6 @@ public static class Program
         Func<Size> createSize,
         string filename)
     {
-        // центр можно выбрать любой — например, (0,0); рендерер сам сдвинет
         var layouter = new CircularCloudLayouter(new Point(0, 0));
 
         for (var i = 0; i < RectanglesAmount; i++)
