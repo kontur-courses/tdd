@@ -6,7 +6,7 @@ public class CircularCloudLayouter
 {
     private readonly Point center;
     private readonly List<Rectangle> rectangles = new();
-    private readonly Dictionary<Size, double> availableAngles = new();
+    private readonly Dictionary<Size, double> nextAngles = new();
 
     
     public CircularCloudLayouter(Point center)
@@ -24,34 +24,45 @@ public class CircularCloudLayouter
                 "The rectangle size must be positive!");
         }
         
-        const int gap = 2;
         const double angleStep = 0.25;
-        const double radiusGrowth = 4.0;
-        availableAngles.TryGetValue(rectangleSize, out var angle);
 
-        while (true)
+        for (var angle = nextAngles.GetValueOrDefault(rectangleSize);
+             ; 
+             angle += angleStep)
         {
-            var radius = radiusGrowth * angle;
-            var offsetX = (int)Math.Round(radius * Math.Cos(angle));
-            var offsetY = (int)Math.Round(radius * Math.Sin(angle));
-
-            var candidate = new Rectangle(
-                center.X + offsetX - rectangleSize.Width / 2,
-                center.Y + offsetY - rectangleSize.Height / 2,
-                rectangleSize.Width,
-                rectangleSize.Height);
-
-            var candidateWithGap = candidate;
-            candidateWithGap.Inflate(gap, gap);
-
-            if (!rectangles.Any(placed => placed.IntersectsWith(candidateWithGap)))
-            {
-                rectangles.Add(candidate);
-                availableAngles[rectangleSize] = angle + angleStep;
-                return candidate;
-            }
             
-            angle += angleStep;
+            var candidate = CreateCandidate(rectangleSize, angle);
+            
+            if (!HasEnoughSpace(candidate)) { continue; }
+            
+            rectangles.Add(candidate);
+            nextAngles[rectangleSize] = angle + angleStep;
+            
+            return candidate;
         }
+    }
+
+    private Rectangle CreateCandidate(Size rectangleSize, double angle)
+    {
+        const double radiusGrowth = 4.0;
+        var radius = radiusGrowth * angle;
+        var offsetX = (int)Math.Round(radius * Math.Cos(angle));
+        var offsetY = (int)Math.Round(radius * Math.Sin(angle));
+
+        return new Rectangle(
+            center.X + offsetX - rectangleSize.Width / 2,
+            center.Y + offsetY - rectangleSize.Height / 2,
+            rectangleSize.Width,
+            rectangleSize.Height);
+        
+    }
+    
+    private bool HasEnoughSpace(Rectangle candidate)
+    {
+        const int gap = 2;
+        candidate.Inflate(gap, gap);
+        
+        return !rectangles.Any(placed => placed.IntersectsWith(candidate));
+
     }
 }
