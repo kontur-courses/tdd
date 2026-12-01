@@ -67,28 +67,16 @@ public class CircularCloudLayouterTests
     }
 
     [Test]
-    public void CircularCloudLayouter_PutsSecondRectangleAtDifferentFromProviderPoint_WhenIntersection()
+    public void CircularCloudLayouter_PutsSecondRectangleWithoutIntersection()
     {
-        var provider = A.Fake<ICenterPointProvider>();
-        var conflictingPoint = new Point(1, 1); // точка пересечения (одна из)
-        var unconflictingPoint = new Point(1000, 1000); // точка не в пересечении
-        var bigSize = new Size(100, 100);
-
-        // два раза возвращается точка в пересечении, а во всех следующих вызовах - не из пересечения
-        // сделано, чтобы предусмотреть варианты реализаций CircularCloudLayouter, в которых при пересечении берется
-        // следующая точка из provider и в которых не берется. без этого в первом варианте будет вечный цикл
+        var center = new Point(0, 0);
+        var bigSize = new Size(10000, 10000);
         
-        A.CallTo(() => provider.GetNextCenterPosition())
-            .Returns(unconflictingPoint);
-        A.CallTo(() => provider.GetNextCenterPosition())
-            .Returns(conflictingPoint).Twice();
-        
-        layouter = new CircularCloudLayouter(provider);
+        layouter = new CircularCloudLayouter(center);
 
         var firstRect = layouter.PutNextRectangle(bigSize);
         var secondRect = layouter.PutNextRectangle(bigSize);
 
-        secondRect.GetCenter().Should().NotBe(conflictingPoint);
         firstRect.IntersectsWith(secondRect).Should().BeFalse();
     }
 
