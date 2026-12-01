@@ -14,8 +14,6 @@ public sealed class RectangleCloudRenderer(
     private const int DefaultPadding = 20;
     private const float DefaultPenWidth = 2f;
     private static readonly Color DefaultPenColor = Color.Red;
-
-    private static readonly Size _defaultBitmapSize = new Size(800, 800);
     
     public void Draw(
         Func<Size> createSize, Bitmap bitmap, Graphics graphics, int rectanglesAmount, string filename)
