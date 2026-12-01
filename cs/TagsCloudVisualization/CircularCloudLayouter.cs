@@ -10,7 +10,7 @@ public class CircularCloudLayouter : ICircularCloudLayouter
     private const double DeltaPhiDeg = 5;
     private const double DeltaPhiRad = DeltaPhiDeg * Pi / 180;
     private readonly List<Rectangle> _rectangles = new();
-    private readonly ArchimedeanSpiral _spiral = new(1);
+    private readonly ArchimedeanSpiral _spiral;
 
     public CircularCloudLayouter(Point center, int spiralStep = 1)
     {
