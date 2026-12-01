@@ -38,7 +38,8 @@ public class ArchimedeanSpiralTests
         double radiusCoefficient,
         double startRadius)
     {
-        var action = () => new ArchimedeanSpiral(defaultCenterPoint);
+        var action = () => new ArchimedeanSpiral(
+            defaultCenterPoint, angleStep, radiusCoefficient, startRadius);
 
         action.Should().Throw<ArgumentOutOfRangeException>();
     }
@@ -55,7 +56,7 @@ public class ArchimedeanSpiralTests
         ).SetName("StartRadius = 0, AngleStep = PI/2, RadiusCoefficient = 5, Center = (5, 6)");
         
         yield return new TestCaseData(
-            new ArchimedeanSpiral(new Point(5, 6)),
+            new ArchimedeanSpiral(new Point(5, 6), startRadius: 1, radiusCoefficient: 2),
             new List<Point>
             {
                 new Point(6, 6),
@@ -79,7 +80,7 @@ public class ArchimedeanSpiralTests
     private static ArchimedeanSpiral CreateSpiral(int centerX, int centerY)
     {
         var center = new Point(centerX, centerY);
-        return new ArchimedeanSpiral(center);
+        return ArchimedeanSpiral.CreateDefault(center);
     }
 
     private static ArchimedeanSpiral CreateSpiral(Point center) => CreateSpiral(center.X, center.Y);
