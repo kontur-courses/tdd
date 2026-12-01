@@ -8,6 +8,11 @@ public class CircularCloudLayouter(Point center, IPlacementPointSource placement
 
     public IReadOnlyList<Rectangle> Rectangles => rectangles.AsReadOnly();
 
+    public CircularCloudLayouter(Point center)
+        : this(center, new ArchimedeanSpiral(center), new RectangleCompactor())
+    {
+    }
+
     public Rectangle PutNextRectangle(Size rectangleSize)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rectangleSize.Width);

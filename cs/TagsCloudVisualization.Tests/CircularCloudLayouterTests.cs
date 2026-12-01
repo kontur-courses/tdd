@@ -14,7 +14,7 @@ public class CircularCloudLayouterTests
     [SetUp]
     public void SetUpLayouter()
     {
-        layouter = CreateDefaultLayouter(Point.Empty);
+        layouter = new CircularCloudLayouter(Point.Empty);
     }
 
     [TearDown]
@@ -56,7 +56,7 @@ public class CircularCloudLayouterTests
     {
         var center = new Point(x, y);
 
-        layouter = CreateDefaultLayouter(center);
+        layouter = new CircularCloudLayouter(center);
 
         var size = new Size(100, 50);
         var rectangle = layouter.PutNextRectangle(size);
@@ -176,12 +176,5 @@ public class CircularCloudLayouterTests
             Math.Abs(rect.Top - center.Y));
 
         return Math.Sqrt(dx * dx + dy * dy);
-    }
-
-    private static CircularCloudLayouter CreateDefaultLayouter(Point center)
-    {
-        var compactor = new RectangleCompactor();
-        var spiral = new ArchimedeanSpiral(center);
-        return new CircularCloudLayouter(center, spiral, compactor);
     }
 }

@@ -39,11 +39,7 @@ public static class Program
 
     private static void SaveCloud(IEnumerable<Size> sizes, string path)
     {
-        var center = Point.Empty;
-        var compactor = new RectangleCompactor();
-        var spiral = new ArchimedeanSpiral(center);
-
-        var layouter = new CircularCloudLayouter(center, spiral, compactor);
+        var layouter = new CircularCloudLayouter(Point.Empty);
 
         foreach (var size in sizes)
             layouter.PutNextRectangle(size);
