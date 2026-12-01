@@ -5,8 +5,6 @@ namespace TagsCloudVisualization;
 /// <summary>
 /// Располагает прямоугольники в виде облака вокруг заданного центра.
 /// </summary>
-/// <param name="provider">Провайдер, определяющий последовательность центров,
-/// на которых располагаются прямоугольники</param>
 public class CircularCloudLayouter
 {
     private readonly List<Rectangle> rectangles = [];
