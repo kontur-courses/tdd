@@ -9,7 +9,6 @@ using TagsCloudVisualization;
 
 public class CircularCloudLayouterTests
 {
-    private readonly Point defaultCenter = new Point(10, 10);
     private readonly Size defaultSize = new Size(4, 2);
     private CircularCloudLayouter? layouter;
 
@@ -108,7 +107,7 @@ public class CircularCloudLayouterTests
         var testImagesDirectory = "failed-layouts";
         var testName = TestContext.CurrentContext.Test.Name;
         var path = Path.Combine(directory, testImagesDirectory, testName + ".png");
-        if (RectangleCloudRenderer.TryDrawWithDefaultSettings(layouter, path))
+        if (RectangleCloudRenderer.TryDrawWithDefaultSettings(layouter.GetInsertedRectangles(), path))
             TestContext.Progress.WriteLine($"Tag cloud visualization saved to file {path}");
     }
 

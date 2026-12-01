@@ -33,19 +33,19 @@ public sealed class RectangleCloudRenderer(
         bitmap.Save(filename, ImageFormat.Png);
     }
 
-    public static bool TryDrawWithDefaultSettings(CircularCloudLayouter layouter, string path)
+    public static bool TryDrawWithDefaultSettings(IEnumerable<Rectangle> rectangles, string path)
     {
-        var rectangles = layouter.GetInsertedRectangles();
+        var rectanglesList = rectangles.ToList();
 
-        if (rectangles.Count == 0)
+        if (rectanglesList.Count == 0)
             return false;
         
         using var pen = new Pen(DefaultPenColor, DefaultPenWidth);
-        var bound = GetBoundingRectangle(rectangles);
+        var bound = GetBoundingRectangle(rectanglesList);
         using var bitmap = new Bitmap(bound.Right - bound.Left + DefaultPadding, bound.Bottom - bound.Top + DefaultPadding);
         using var graphics = Graphics.FromImage(bitmap);
         graphics.Clear(Color.White);
-        foreach (var rect in rectangles)
+        foreach (var rect in rectanglesList)
         {
             var shiftedRect = new Rectangle(
                 rect.X - bound.Left + DefaultPadding / 2,
