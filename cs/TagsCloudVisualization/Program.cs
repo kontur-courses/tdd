@@ -26,20 +26,29 @@ public static class Program
     
     public static void Main(string[] args)
     {
-        using var bitmap = new Bitmap(1000, 1000);
-        using var graphics = Graphics.FromImage(bitmap);
-    
         var renderer = new TagCloudRenderer(PenColor, PenWidth, BackgroundColor);
-
         var rnd = new Random(RandomSeed);
-        
-        renderer.Draw(() => SquareSize, bitmap, graphics, RectanglesAmount, SquaresImageFilename);
-        
-        renderer.Draw(() => RectangleSize, bitmap, graphics, RectanglesAmount, RectanglesImageFilename);
-        
-        renderer.Draw(() => new Size(
+
+        DrawCloud(renderer, () => SquareSize, SquaresImageFilename);
+        DrawCloud(renderer, () => RectangleSize, RectanglesImageFilename);
+        DrawCloud(renderer, () => new Size(
             rnd.Next(MinRandomWidth, MaxRandomWidth + 1),
             rnd.Next(MinRandomHeight, MaxRandomHeight + 1)
-        ), bitmap, graphics, RectanglesAmount, RandomRectanglesImageFilename);
+        ), RandomRectanglesImageFilename);
+    }
+
+    private static void DrawCloud(
+        TagCloudRenderer renderer,
+        Func<Size> createSize,
+        string filename)
+    {
+        // центр можно выбрать любой — например, (0,0); рендерер сам сдвинет
+        var layouter = new CircularCloudLayouter(new Point(0, 0));
+
+        for (var i = 0; i < RectanglesAmount; i++)
+            layouter.PutNextRectangle(createSize());
+
+        var rectangles = layouter.GetInsertedRectangles();
+        renderer.Draw(rectangles, filename);
     }
 }
