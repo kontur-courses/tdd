@@ -44,4 +44,39 @@ public class CircularCloudLayouterTests
 
         firstRectangle.IntersectsWith(secondRectange).Should().Be(false);
     }
+
+    [Test]
+    public void PutNextRectangle_FormsApproximatelyCircularCloud()
+    {
+        //Arrange
+        var center = new Point(0, 0);
+        var layouter = new CircularCloudLayouter(center);
+        var size = new Size(10, 10);
+        const int count = 100;
+
+        //Act
+        var rectangles = Enumerable.Range(0, count).Select(_ => layouter.PutNextRectangle(size)).ToArray();
+
+        //Assert
+        var left = rectangles.Min(r => r.Left);
+        var right = rectangles.Max(r => r.Right);
+        var top = rectangles.Min(r => r.Top);
+        var bottom = rectangles.Max(r => r.Bottom);
+
+        var aspectRatio = (right - left) / (double)(bottom - top);
+        aspectRatio.Should().BeInRange(0.9, 1.1);
+
+        var expectedRadius = Math.Sqrt(rectangles.Sum(r => r.Width * r.Height) / Math.PI);
+        var maxRadius = rectangles.Max(r => GetFarthestCornerDistance(center, r));
+
+        maxRadius.Should().BeInRange(expectedRadius, expectedRadius * 1.3);
+    }
+
+    private static double GetFarthestCornerDistance(Point center, Rectangle rectangle)
+    {
+        var dx = Math.Max(Math.Abs((double)rectangle.Left - center.X), Math.Abs((double)rectangle.Right - center.X));
+        var dy = Math.Max(Math.Abs((double)rectangle.Top - center.Y), Math.Abs((double)rectangle.Bottom - center.Y));
+
+        return Math.Sqrt(dx * dx + dy * dy);
+    }
 }
