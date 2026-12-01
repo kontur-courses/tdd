@@ -8,15 +8,21 @@ namespace TagsCloudVisualization;
 /// <param name="center">Центр облака тегов.</param>
 /// <param name="provider">Провайдер, определяющий последовательность центров,
 /// на которых располагаются прямоугольники</param>
-public class CircularCloudLayouter(ICenterPointProvider provider)
+public class CircularCloudLayouter
 {
     private readonly List<Rectangle> rectangles = [];
+    private readonly ICenterPointProvider provider;
 
-    public CircularCloudLayouter(Point center)
-        : this(ArchimedeanSpiralDefaults.Create(center))
+    public CircularCloudLayouter(ICenterPointProvider provider)
     {
+        this.provider = provider;
     }
 
+    public CircularCloudLayouter(Point center)
+    {
+        provider = new ArchimedeanSpiral(center);
+    }
+    
     /// <summary>
     /// Размещает очередной прямоугольник заданного размера в облаке
     /// </summary>

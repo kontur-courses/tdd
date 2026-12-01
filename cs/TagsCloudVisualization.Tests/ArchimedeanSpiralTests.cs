@@ -5,10 +5,6 @@ namespace TagsCloudVisualization.Tests;
 
 public class ArchimedeanSpiralTests
 {
-    private const double DefaultSpiralAngleStep = Math.PI / 12;
-    private const double DefaultSpiralRadiusCoefficient = 5.0;
-    private const double DefaultStartRadius = 0;
-    
     private readonly Point defaultCenterPoint = new Point(5, 10);
     
     [TestCase(0,0)]
@@ -42,11 +38,7 @@ public class ArchimedeanSpiralTests
         double radiusCoefficient,
         double startRadius)
     {
-        var action = () => new ArchimedeanSpiral(
-            angleStep,
-            radiusCoefficient,
-            startRadius,
-            defaultCenterPoint);
+        var action = () => new ArchimedeanSpiral(defaultCenterPoint);
 
         action.Should().Throw<ArgumentOutOfRangeException>();
     }
@@ -54,7 +46,7 @@ public class ArchimedeanSpiralTests
     private static IEnumerable<TestCaseData> PointCases()
     {
         yield return new TestCaseData(
-            new ArchimedeanSpiral(Math.PI / 2, 5, 0, new Point(5, 6)),
+            new ArchimedeanSpiral(new Point(5, 6)),
             new List<Point>
             {
                 new Point(5, 6),
@@ -63,7 +55,7 @@ public class ArchimedeanSpiralTests
         ).SetName("StartRadius = 0, AngleStep = PI/2, RadiusCoefficient = 5, Center = (5, 6)");
         
         yield return new TestCaseData(
-            new ArchimedeanSpiral(Math.PI / 2, 2, 1, new Point(5, 6)),
+            new ArchimedeanSpiral(new Point(5, 6)),
             new List<Point>
             {
                 new Point(6, 6),
@@ -87,7 +79,7 @@ public class ArchimedeanSpiralTests
     private static ArchimedeanSpiral CreateSpiral(int centerX, int centerY)
     {
         var center = new Point(centerX, centerY);
-        return new ArchimedeanSpiral(DefaultSpiralAngleStep, DefaultSpiralRadiusCoefficient, DefaultStartRadius, center);
+        return new ArchimedeanSpiral(center);
     }
 
     private static ArchimedeanSpiral CreateSpiral(Point center) => CreateSpiral(center.X, center.Y);

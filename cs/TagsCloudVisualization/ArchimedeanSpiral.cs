@@ -2,39 +2,22 @@
 
 namespace TagsCloudVisualization;
 
-public class ArchimedeanSpiral : ICenterPointProvider
+public class ArchimedeanSpiral(Point center) : ICenterPointProvider
 {
-    private readonly double spiralAngleStepRadians;
-    private readonly double spiralRadiusCoefficient;
-    private readonly double startRadius;
-    private readonly Point center;
+    private const double AngleStepRadians = 0.1;
+    private const double RadiusCoefficient = 1.0;
+    private const double StartRadius = 1.0;
 
     private double currentAngle = 0.0;
 
-    public ArchimedeanSpiral(
-        double spiralAngleStepRadians,
-        double spiralRadiusCoefficient,
-        double startRadius,
-        Point center)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(spiralAngleStepRadians);
-        ArgumentOutOfRangeException.ThrowIfNegative(spiralRadiusCoefficient);
-        ArgumentOutOfRangeException.ThrowIfNegative(startRadius);
-
-        this.spiralAngleStepRadians = spiralAngleStepRadians;
-        this.spiralRadiusCoefficient = spiralRadiusCoefficient;
-        this.startRadius = startRadius;
-        this.center = center;
-    }
-
     public Point GetNextCenterPosition()
     {
-        var currentRadius = startRadius + spiralRadiusCoefficient * currentAngle;
+        var currentRadius = StartRadius + RadiusCoefficient * currentAngle;
         
         var x = currentRadius * Math.Cos(currentAngle);
         var y = currentRadius * Math.Sin(currentAngle);
 
-        currentAngle += spiralAngleStepRadians;
+        currentAngle += AngleStepRadians;
         
         return new Point((int)x + center.X, (int)y + center.Y);
     }
