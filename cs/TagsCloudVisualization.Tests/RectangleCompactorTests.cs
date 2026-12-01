@@ -16,7 +16,7 @@ public class RectangleCompactorTests
 
         var result = compactor.MoveTowardsCenter(rectangle, [], Point.Empty);
 
-        result.Should().Be(rectangle with{ Location = new Point(-1, -1)});
+        result.Should().Be(rectangle with { Location = new Point(-1, -1) });
     }
 
     [Test]
@@ -37,7 +37,7 @@ public class RectangleCompactorTests
 
         var result = compactor.MoveTowardsCenter(rectangle, [wall], Point.Empty);
 
-        result.Should().Be(rectangle with{ Location = new Point(2, -1)});
+        result.Should().Be(rectangle with { Location = new Point(2, -1) });
     }
 
     [Test]
@@ -48,7 +48,7 @@ public class RectangleCompactorTests
 
         var result = compactor.MoveTowardsCenter(rectangle, [obstacle], Point.Empty);
 
-        result.Should().Be(rectangle with{ Location = new Point(-1, -1)});
+        result.Should().Be(rectangle with { Location = new Point(-1, -1) });
     }
 
     [Test]
