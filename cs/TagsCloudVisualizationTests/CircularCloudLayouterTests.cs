@@ -58,12 +58,8 @@ public class CircularCloudLayouterTests
         var rectangles = Enumerable.Range(0, count).Select(_ => layouter.PutNextRectangle(size)).ToArray();
 
         //Assert
-        var left = rectangles.Min(r => r.Left);
-        var right = rectangles.Max(r => r.Right);
-        var top = rectangles.Min(r => r.Top);
-        var bottom = rectangles.Max(r => r.Bottom);
-
-        var aspectRatio = (right - left) / (double)(bottom - top);
+        var bounds = rectangles.Aggregate(Rectangle.Union);
+        var aspectRatio = bounds.Width / (double)bounds.Height;
         aspectRatio.Should().BeInRange(0.9, 1.1);
 
         var expectedRadius = Math.Sqrt(rectangles.Sum(r => r.Width * r.Height) / Math.PI);

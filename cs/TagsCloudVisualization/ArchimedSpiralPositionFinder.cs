@@ -55,7 +55,7 @@ internal class ArchimedSpiralPositionFinder(Point spiralCenter) : IRectanglePosi
     /// <returns>Прирост радиуса спирали (в пикселях) на один радиан</returns>
     private static double GetSpiralStretchingSpeed(Size rectangleSize)
     {
-        var turnSpacing = Math.Min(rectangleSize.Width, rectangleSize.Height) / 2.0;
+        var turnSpacing = Math.Min(rectangleSize.Width, rectangleSize.Height) / 8.0;
         var radialGrowthPerRadian = turnSpacing / (2 * Math.PI);
         return radialGrowthPerRadian;
     }
