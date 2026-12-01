@@ -9,10 +9,10 @@ public static class CloudRenderer
     {
         const int padding = 20;
 
-        var leftBorder = rectangles.Min(rectangle => rectangle.Left);
-        var topBorder = rectangles.Min(rectangle => rectangle.Top);
-        var rightBorder = rectangles.Max(rectangle => rectangle.Right);
-        var bottomBorder = rectangles.Max(rectangle => rectangle.Bottom);
+        var leftBorder = rectangles.Count == 0 ? 0 : rectangles.Min(rectangle => rectangle.Left);
+        var topBorder = rectangles.Count == 0 ? 0 : rectangles.Min(rectangle => rectangle.Top);
+        var rightBorder = rectangles.Count == 0 ? 0 : rectangles.Max(rectangle => rectangle.Right);
+        var bottomBorder = rectangles.Count == 0 ? 0 : rectangles.Max(rectangle => rectangle.Bottom);
 
         var bitmapWidth = rightBorder - leftBorder + (2 * padding);
         var bitmapHeight = bottomBorder - topBorder + (2 * padding);

@@ -1,5 +1,6 @@
 using System.Drawing;
 using NUnit.Framework;
+using NUnit.Framework.Interfaces;
 
 namespace TagsCloudVisualization.Tests;
 
@@ -12,7 +13,7 @@ public class CircularCloudLayouterTests
         int centerX, int centerY, int expectedX, int expectedY)
     {
         var layouter = new CircularCloudLayouter(new Point(centerX, centerY));
-        var rectangle = layouter.PutNextRectangle(new Size(20, 10));
+        var rectangle = Place(layouter, new Size(20, 10));
         var expected = new Rectangle(expectedX, expectedY, 20, 10);
 
         Assert.That(rectangle, Is.EqualTo(expected));
@@ -23,9 +24,10 @@ public class CircularCloudLayouterTests
     public void PlacesSecondRectangleWithoutOverlap(int width, int height)
     {
         var layouter = new CircularCloudLayouter(new Point(100, 100));
-        var rectangle1 = layouter.PutNextRectangle(new Size(20, 10));
-        var rectangle2 = layouter.PutNextRectangle(new Size(width, height));
+        var rectangle1 = Place(layouter, new Size(20, 10));
+        var rectangle2 = Place(layouter, new Size(width, height));
         Assert.That(rectangle1.IntersectsWith(rectangle2), Is.False);
+        // Assert.Fail("Проверка сохранения картинки при падении теста");
     }
     
     [TestCase(0, 10)]
@@ -36,7 +38,7 @@ public class CircularCloudLayouterTests
     {
         var layouter = new CircularCloudLayouter(new Point(100, 100));
         
-        Assert.Throws<ArgumentOutOfRangeException>(() => layouter.PutNextRectangle(new Size(width, height)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Place(layouter, new Size(width, height)));
     }
     
     [Test]
@@ -47,7 +49,7 @@ public class CircularCloudLayouterTests
         var rectangles = new Rectangle[8];
         for (var i = 0; i < 8; i++)
         {
-            rectangles[i] = layouter.PutNextRectangle(new Size(100, 100));
+            rectangles[i] = Place(layouter, new Size(100, 100));
         }
         
         Assert.That(rectangles.Select(r => r.X).Distinct().Count(), Is.GreaterThan(1));
@@ -62,7 +64,7 @@ public class CircularCloudLayouterTests
         var rectangles = new Rectangle[sizes.Length];
 
         for (var i = 0; i < sizes.Length; i++)
-            rectangles[i] = layouter.PutNextRectangle(sizes[i]);
+            rectangles[i] = Place(layouter, sizes[i]);
 
         for (var i = 0; i < rectangles.Length; i++)
         {
@@ -87,10 +89,10 @@ public class CircularCloudLayouterTests
     public void PreservesRectangleSizeWhenPlacingAwayFromCenter(int width, int height)
     {
         var layouter = new CircularCloudLayouter(new Point(100, 100));
-        layouter.PutNextRectangle(new Size(20, 20));
+        Place(layouter, new Size(20, 20));
         
         var size = new Size(width, height);
-        var rectangle = layouter.PutNextRectangle(size);
+        var rectangle = Place(layouter, size);
 
         Assert.That(rectangle.Size, Is.EqualTo(size));
     }
@@ -103,7 +105,7 @@ public class CircularCloudLayouterTests
         var rectangles = new Rectangle[25];
 
         for (var i = 0; i < rectangles.Length; i++)
-            rectangles[i] = layouter.PutNextRectangle(size);
+            rectangles[i] = Place(layouter, size);
 
         var first = rectangles[0];
         var left = rectangles.Min(r => r.Left);
@@ -121,5 +123,37 @@ public class CircularCloudLayouterTests
             Assert.That(bottom, Is.GreaterThan(first.Bottom));
             Assert.That(Math.Max(width, height), Is.LessThanOrEqualTo(1.5 * Math.Min(width, height)));
         });
+    }
+    
+    private readonly List<Rectangle> placedRectangles = new();
+
+    [SetUp]
+    public void ClearLayout()
+    {
+        placedRectangles.Clear();
+    }
+
+    private Rectangle Place(CircularCloudLayouter layouter, Size size)
+    {
+        var rectangle = layouter.PutNextRectangle(size);
+        placedRectangles.Add(rectangle);
+        return rectangle;
+    }
+    
+    [TearDown]
+    public void SaveLayoutOnFailure()
+    {
+        var context = TestContext.CurrentContext;
+
+        if (context.Result.Outcome.Status != TestStatus.Failed)
+            return;
+
+        var directory = Path.Combine(context.WorkDirectory, "failed-layouts");
+        Directory.CreateDirectory(directory);
+
+        var path = Path.Combine(directory, $"tag-cloud-{Guid.NewGuid():N}.png");
+
+        CloudRenderer.RenderPng(placedRectangles, path);
+        TestContext.Out.WriteLine($"Tag cloud visualization saved to file {path}");
     }
 }
