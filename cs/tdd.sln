@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Samples", "Samples\Samples.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudVisualization", "TagsCloudVisualization\TagsCloudVisualization.csproj", "{D4BF3818-B0B0-4B85-9B57-F1D570B7219F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudVisualization.Tests", "TagsCloudVisualization.Tests\TagsCloudVisualization.Tests.csproj", "{F5F613A6-32DB-4AE4-ABA1-D2D85610D6E9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{D4BF3818-B0B0-4B85-9B57-F1D570B7219F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D4BF3818-B0B0-4B85-9B57-F1D570B7219F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D4BF3818-B0B0-4B85-9B57-F1D570B7219F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F5F613A6-32DB-4AE4-ABA1-D2D85610D6E9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F5F613A6-32DB-4AE4-ABA1-D2D85610D6E9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F5F613A6-32DB-4AE4-ABA1-D2D85610D6E9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F5F613A6-32DB-4AE4-ABA1-D2D85610D6E9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
