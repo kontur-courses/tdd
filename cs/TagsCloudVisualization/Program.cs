@@ -35,6 +35,9 @@ public static class Program
                     random.Next(30, 150),
                     random.Next(10, 30))),
             Path.Combine(directory, "HorizontalRectangles.png"));
+
+        SaveCloud([],
+            Path.Combine(directory, "NoRectangles.png"));
     }
 
     private static void SaveCloud(IEnumerable<Size> sizes, string path)

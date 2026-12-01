@@ -22,9 +22,7 @@ public class CircularCloudLayouterTests
     {
         var context = TestContext.CurrentContext;
 
-        if (context.Result.Outcome.Status != TestStatus.Failed
-            || layouter is null
-            || layouter.Rectangles.Count == 0)
+        if (context.Result.Outcome.Status != TestStatus.Failed)
             return;
 
 
@@ -33,7 +31,7 @@ public class CircularCloudLayouterTests
 
         var path = Path.Combine(directory, $"{context.Test.Name}-{Guid.NewGuid():N}.png");
 
-        CloudVisualizer.SaveImage(layouter.Rectangles, path);
+        CloudVisualizer.SaveImage(layouter?.Rectangles, path);
         TestContext.Progress.WriteLine($"Tag cloud visualization saved to file {path}");
     }
 
