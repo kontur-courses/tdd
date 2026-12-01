@@ -14,7 +14,7 @@ public class Program
         MakeCloudPicture(pathMixed, 60, () => new Size(Random.Shared.Next(10, 40), Random.Shared.Next(10, 40)));
     }
 
-    public static void MakeCloudPicture(string path, int count, Func<Size> generateSize)
+    private static void MakeCloudPicture(string path, int count, Func<Size> generateSize)
     {
         var layouter = new CircularCloudLayouter(new Point(0, 0), 40);
         var rectangles = new List<Rectangle>();
