@@ -3,18 +3,20 @@ using System.Drawing.Imaging;
 
 namespace TagsCloudVisualization;
 
-public sealed class TagCloudRenderer(
-    Color penColor,
-    float penWidth,
-    Color backgroundColor)
+public sealed class TagCloudRenderer(float penWidth, Color penColor, Color backgroundColor)
 {
     private const int DefaultPadding = 20;
     private const float DefaultPenWidth = 2f;
     private static readonly Color DefaultPenColor = Color.Red;
+    private static readonly Color DefaultBgColor = Color.White;
 
     private Color penColor = penColor;
     private float penWidth = penWidth;
     private Color backgroundColor = backgroundColor;
+
+    public TagCloudRenderer(float penWidth = DefaultPenWidth) : this(penWidth, DefaultPenColor, DefaultBgColor)
+    {
+    }
 
     public bool TryDraw(IEnumerable<Rectangle> rectangles, string path)
     {
@@ -26,20 +28,6 @@ public sealed class TagCloudRenderer(
             penWidth,
             backgroundColor,
             DefaultPadding,
-            path
-        );
-    }
-
-    public static bool TryDrawWithDefaultSettings(IEnumerable<Rectangle> rectangles, string path)
-    {
-        var rectanglesList = rectangles.ToList();
-        
-        return TryRenderToFile(
-            rectanglesList,
-            DefaultPenColor,
-            DefaultPenWidth,
-            Color.White,
-            DefaultPadding, 
             path
         );
     }
