@@ -40,52 +40,102 @@ public class CircularCloudLayouter(Point center) : ICircularCloudLayouter
     {
         while (true)
         {
-            var currentCenter = GetCenter(rectangle);
+            var movedDiagonal = TryCompact(ref rectangle, true, true);
+            var movedX = TryCompact(ref rectangle, true, false);
+            var movedY = TryCompact(ref rectangle, false, true);
 
-            var dx = Math.Sign(Center.X - currentCenter.X);
-            var dy = Math.Sign(Center.Y - currentCenter.Y);
-
-            var movedX = TryMove(ref rectangle, dx, 0);
-            var movedY = TryMove(ref rectangle, 0, dy);
-
-            if (!movedX && !movedY)
+            if (!movedDiagonal && !movedX && !movedY)
                 return rectangle;
         }
     }
 
-    private bool TryMove(ref Rectangle rectangle, int dx, int dy)
+    private bool TryCompact(ref Rectangle rectangle, bool isMovableByX, bool isMovableByY)
     {
-        if (dx == 0 && dy == 0)
+        var currentCenter = GetCenter(rectangle);
+
+        var deltaX = isMovableByX ? Center.X - currentCenter.X : 0;
+        var deltaY = isMovableByY ? Center.Y - currentCenter.Y : 0;
+
+        var maxSteps = isMovableByX && isMovableByY
+            ? Math.Min(Math.Abs(deltaX), Math.Abs(deltaY))
+            : Math.Abs(deltaX) + Math.Abs(deltaY);
+
+        var xDirection = Math.Sign(deltaX);
+        var yDirection = Math.Sign(deltaY);
+
+        var step = FindMaxStep(rectangle, xDirection, yDirection, maxSteps);
+        if (step == 0)
             return false;
 
-        var movedRectangle = new Rectangle(rectangle.X + dx, rectangle.Y + dy,
-                                      rectangle.Width, rectangle.Height);
-
-        if (IntersectsWithAny(movedRectangle))
-            return false;
-
-        rectangle = movedRectangle;
-
+        rectangle = MoveRectangle(rectangle, xDirection * step, yDirection * step);
         return true;
     }
 
-    private IEnumerable<Point> GetRectanglePositions()
+    private int FindMaxStep(Rectangle rectangle, int xDirection, int yDirection, int maxSteps)
     {
-        yield return Center;
+        if (maxSteps <= 0 || !CanMove(rectangle, xDirection, yDirection))
+            return 0;
 
-        var angle = 0.0;
-        var previousPoint = Center;
+        if (maxSteps == 1)
+            return 1;
+
+        var low = 1;
+        var step = 2;
 
         while (true)
         {
+            var candidate = Math.Min(step, maxSteps);
+            if (!CanMove(rectangle, xDirection * candidate, yDirection * candidate))
+                return BinarySearchMaxStep(rectangle, xDirection, yDirection, low, candidate - 1);
+
+            low = candidate;
+            if (candidate == maxSteps)
+                return maxSteps;
+
+            step = step > maxSteps / 2 ? maxSteps : step * 2;
+        }
+    }
+
+    private int BinarySearchMaxStep(Rectangle rectangle, int xDirection, int yDirection, int low, int high)
+    {
+        while (low < high)
+        {
+            var mid = low + (high - low + 1) / 2;
+
+            if (CanMove(rectangle, xDirection * mid, yDirection * mid))
+                low = mid;
+            else
+                high = mid - 1;
+        }
+
+        return low;
+    }
+
+    private bool CanMove(Rectangle rectangle, int dx, int dy)
+    {
+        var movedRectangle = MoveRectangle(rectangle, dx, dy);
+        var sweptRectangle = Rectangle.Union(rectangle, movedRectangle);
+
+        return !IntersectsWithAny(sweptRectangle);
+    }
+
+    private static Rectangle MoveRectangle(Rectangle rectangle, int dx, int dy) =>
+        new(rectangle.X + dx, rectangle.Y + dy, rectangle.Width, rectangle.Height);
+
+    private IEnumerable<Point> GetRectanglePositions()
+    {
+        var angle = 0.0;
+        Point? previousPoint = null;
+
+        while (true)
+        {
+            var point = GetSpiralPoint(angle);
             angle += AngleStepInRadians;
 
-            var point = GetSpiralPoint(angle);
             if (point == previousPoint)
                 continue;
 
             previousPoint = point;
-
             yield return point;
         }
     }

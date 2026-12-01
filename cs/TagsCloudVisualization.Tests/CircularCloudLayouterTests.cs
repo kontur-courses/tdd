@@ -33,10 +33,11 @@ public class CircularCloudLayouterTests
     [TestCase(0, 0, 10, 10)]
     [TestCase(100, -50, 11, 15)]
     [TestCase(-200, 300, 20, 10)]
-    public void PutNextRectangle_ShouldReturnRectangleInCenter_WhenRectangleIsSingle(int centerX,
-                                                                                     int centerY,
-                                                                                     int rectangleWidth,
-                                                                                     int rectangleHeight)
+    public void PutNextRectangle_ShouldReturnRectangleInCenter_WhenRectangleIsSingle(
+        int centerX,
+        int centerY,
+        int rectangleWidth,
+        int rectangleHeight)
     {
         var center = new Point(centerX, centerY);
         layouter = new CircularCloudLayouter(center);
@@ -48,7 +49,7 @@ public class CircularCloudLayouterTests
         actual.Location.Should().Be(expectedLocation);
     }
 
-    [TestCaseSource(nameof(GetRandomRectSizes))]
+    [TestCaseSource(nameof(GetRandomSmallRectSizes))]
     public void PutNextRectangle_ShouldPackRectanglesTightly(IReadOnlyList<Size> sizes)
     {
         var rectangles = sizes.Select(layouter.PutNextRectangle).ToList();
@@ -61,7 +62,7 @@ public class CircularCloudLayouterTests
         fillRatio.Should().BeGreaterThanOrEqualTo(MinFillRatio);
     }
 
-    [TestCaseSource(nameof(GetRandomRectSizes))]
+    [TestCaseSource(nameof(GetRandomSmallRectSizes))]
     public void PutNextRectangle_ShouldFormCloudWithAspectRatioCloseToOne(IReadOnlyList<Size> sizes)
     {
         var rectangles = sizes.Select(layouter.PutNextRectangle).ToList();
@@ -85,7 +86,7 @@ public class CircularCloudLayouterTests
         action.Should().Throw<ArgumentException>();
     }
 
-    [TestCaseSource(nameof(GetRandomRectSizes))]
+    [TestCaseSource(nameof(GetRandomSmallRectSizes))]
     public void PutNextRectangle_ShouldReturnNotIntersectedRectangles(IReadOnlyList<Size> sizes)
     {
         var rectangles = sizes.Select(layouter.PutNextRectangle).ToList();
@@ -93,7 +94,7 @@ public class CircularCloudLayouterTests
         HasAnyIntersections(rectangles).Should().BeFalse();
     }
 
-    [TestCaseSource(nameof(GetRandomRectSizes))]
+    [TestCaseSource(nameof(GetRandomSmallRectSizes))]
     public void PutNextRectangle_ShouldCenterCloudAroundGivenPoint(IReadOnlyList<Size> sizes)
     {
         var center = new Point(300, -200);
@@ -117,20 +118,50 @@ public class CircularCloudLayouterTests
         var gapX = Math.Max(0, Math.Max(first.Left - second.Right, second.Left - first.Right));
         var gapY = Math.Max(0, Math.Max(first.Top - second.Bottom, second.Top - first.Bottom));
 
+        first.IntersectsWith(second).Should().BeFalse();
         Math.Max(gapX, gapY).Should().Be(0);
     }
 
-    private static IEnumerable<TestCaseData> GetRandomRectSizes()
+    [TestCaseSource(nameof(GetRandomLargeRectSizes))]
+    public void PutNextRectangle_ShouldPackLargeRectanglesTightlyAndWithoutIntersections(IReadOnlyList<Size> sizes)
+    {
+        var rectangles = sizes.Select(layouter.PutNextRectangle).ToList();
+
+        HasAnyIntersections(rectangles).Should().BeFalse();
+        var fillRatio = GetTotalArea(rectangles) / (Math.PI * Math.Pow(GetMaxCircleRadius(rectangles, layouter.Center), 2));
+        fillRatio.Should().BeGreaterThanOrEqualTo(MinFillRatio);
+
+        var boundingBox = GetCloudBox(rectangles);
+        var aspectRatio = (double)boundingBox.Width / boundingBox.Height;
+        aspectRatio.Should().BeInRange(MinAspectRatio, MaxAspectRatio);
+    }
+
+    [TestCaseSource(nameof(GetRandomMixedRectSizes))]
+    public void PutNextRectangle_ShouldNotIntersect_WhenMixingLargeAndSmallRectangles(IReadOnlyList<Size> sizes)
+    {
+        var rectangles = sizes.Select(layouter.PutNextRectangle).ToList();
+
+        HasAnyIntersections(rectangles).Should().BeFalse();
+        rectangles.Select(r => r.Size).Should().Equal(sizes);
+    }
+
+    private static IEnumerable<TestCaseData> GetRandomRectSizes(int minCount, int maxCount, int minSize, int maxSize)
     {
         var rnd = new Random(Seed);
-        var rectCount = rnd.Next(50, 100);
+        var rectCount = rnd.Next(minCount, maxCount);
         var sizes = new List<Size>(rectCount);
 
         for (var i = 0; i < rectCount; i++)
-            sizes.Add(new(rnd.Next(5, 100), rnd.Next(5, 100)));
+            sizes.Add(new(rnd.Next(minSize, maxSize), rnd.Next(minSize, maxSize)));
 
         yield return new TestCaseData(sizes).SetName("RandomRectSizesFor_{m}");
     }
+
+    private static IEnumerable<TestCaseData> GetRandomLargeRectSizes() => GetRandomRectSizes(10, 50, 500, 2000);
+
+    private static IEnumerable<TestCaseData> GetRandomMixedRectSizes() => GetRandomRectSizes(20, 100, 10, 1000);
+
+    private static IEnumerable<TestCaseData> GetRandomSmallRectSizes() => GetRandomRectSizes(10, 50, 10, 100);
 
     private static bool HasAnyIntersections(List<Rectangle> rectangles) =>
         Enumerable.Range(0, rectangles.Count)
