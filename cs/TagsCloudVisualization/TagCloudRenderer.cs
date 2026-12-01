@@ -32,11 +32,22 @@ public sealed class TagCloudRenderer(float penWidth, Color penColor, Color backg
         );
     }
 
-    public void SetPenColor(Color color) => penColor = color;
+    public TagCloudRenderer SetPenColor(Color color)
+    {
+        penColor = color;
+        return this;
+    }
 
-    public void SetPenWidth(float width) => penWidth = width;
-
-    public void SetBackgroundColor(Color color) => backgroundColor = color;
+    public TagCloudRenderer SetPenWidth(float width)
+    {
+        penWidth = width;
+        return this;
+    }
+    public TagCloudRenderer SetBackgroundColor(Color color)
+    {
+        backgroundColor = color;
+        return this;
+    }
     
     private static Rectangle GetBoundingRectangle(IReadOnlyList<Rectangle> rectangles)
     {
