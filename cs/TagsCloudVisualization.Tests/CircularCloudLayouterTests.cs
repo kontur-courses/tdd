@@ -64,11 +64,9 @@ public class CircularCloudLayouterTests
             new Point(center.X - size.Width / 2, center.Y - size.Height / 2));
     }
 
-    [TestCaseSource(nameof(RectangleSizesCases))]
-    public void PutNextRectangle_ManyRectangles_CloudIsApproximatelyCentered(Size[] sizes)
+    [TestCaseSource(nameof(CenteringCases))]
+    public void PutNextRectangle_ManyRectangles_CloudIsApproximatelyCentered(Size[] sizes, double centerTolerance)
     {
-        const double centerTolerance = 20;
-
         var rectangles = sizes.Select(layouter!.PutNextRectangle).ToList();
 
         var actualCenterX = (rectangles.Max(r => r.Right) + rectangles.Min(r => r.Left)) / 2.0;
@@ -133,23 +131,24 @@ public class CircularCloudLayouterTests
 
     private static IEnumerable<TestCaseData> RectangleSizesCases()
     {
+        foreach (var (name, sizes, _) in RectangleScenarios())
+            yield return new TestCaseData(sizes).SetArgDisplayNames(name);
+    }
+
+    private static IEnumerable<TestCaseData> CenteringCases()
+    {
+        foreach (var (name, sizes, centerTolerance) in RectangleScenarios())
+            yield return new TestCaseData(sizes, centerTolerance).SetArgDisplayNames(name);
+    }
+
+    private static IEnumerable<(string Name, Size[] Sizes, double CenterTolerance)> RectangleScenarios()
+    {
         const int count = 100;
 
-        yield return new TestCaseData(
-                Enumerable.Repeat(new Size(50, 50), count).ToArray())
-            .SetArgDisplayNames("EqualSquares");
-
-        yield return new TestCaseData(
-                Enumerable.Repeat(new Size(50, 20), count).ToArray())
-            .SetArgDisplayNames("EqualRectangles");
-
-        yield return new TestCaseData(
-                GenerateRandomSizes(count, seed: 0))
-            .SetArgDisplayNames("RandomSizesWithSeed0");
-
-        yield return new TestCaseData(
-                GenerateRandomSizes(count, seed: 42))
-            .SetArgDisplayNames("RandomSizesWithSeed42");
+        yield return ("EqualSquares", Enumerable.Repeat(new Size(50, 50), count).ToArray(), 10);
+        yield return ("EqualRectangles", Enumerable.Repeat(new Size(50, 20), count).ToArray(), 10);
+        yield return ("RandomSizesWithSeed0", GenerateRandomSizes(count, seed: 0), 20);
+        yield return ("RandomSizesWithSeed42", GenerateRandomSizes(count, seed: 42), 20);
     }
 
     private static Size[] GenerateRandomSizes(int count, int seed, int minSize = 10, int maxSize = 100)
