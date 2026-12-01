@@ -13,12 +13,12 @@ public class CircularCloudLayouterTests
     private readonly Size defaultSize = new Size(4, 2);
     private CircularCloudLayouter? layouter;
 
-    [TestCase(6, 10, 3, 3)] // четные стороны
+    [TestCase(6, 10, 3, 3)]
     public void CircularCloudLayouter_PutsFirstRectangleInCenter_WhenSidesAreEven(
         int width, int height, int centerX, int centerY)
         => AssertFirstRectangleInCenter(width, height, centerX, centerY);
 
-    [TestCase(5, 7, 0, 0)] // нечетные стороны
+    [TestCase(5, 7, 0, 0)]
     public void CircularCloudLayouter_PutsFirstRectangleInCenter_WhenSidesAreOdd(
         int width, int height, int centerX, int centerY)
         => AssertFirstRectangleInCenter(width, height, centerX, centerY);
