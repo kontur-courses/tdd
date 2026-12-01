@@ -11,58 +11,37 @@ public sealed class RectangleCloudRenderer(
     private const int DefaultPadding = 20;
     private const float DefaultPenWidth = 2f;
     private static readonly Color DefaultPenColor = Color.Red;
-    
-    public void Draw(
-        Func<Size> createSize, Bitmap bitmap, Graphics graphics, int rectanglesAmount, string filename)
+
+    public void Draw(IEnumerable<Rectangle> rectangles, string path)
     {
-        graphics.Clear(backgroundColor);
-        var centerX = bitmap.Width / 2;
-        var centerY = bitmap.Height / 2;
-        var layouter = new CircularCloudLayouter(new Point(centerX, centerY));
-        using var pen = new Pen(penColor, penWidth);
-        for (var i = 0; i < rectanglesAmount; i++)
-        {
-            var toDrawRectangle = layouter.PutNextRectangle(createSize());
-            graphics.DrawRectangle(pen, toDrawRectangle);
-        }
-
-        var directory = Path.GetDirectoryName(Path.GetFullPath(filename));
-        if (!string.IsNullOrEmpty(directory))
-            Directory.CreateDirectory(directory);
-
-        bitmap.Save(filename, ImageFormat.Png);
+        var rectanglesList = rectangles.ToList();
+        
+        RenderToFile(
+            rectanglesList,
+            penColor,
+            penWidth,
+            backgroundColor,
+            DefaultPadding,
+            path
+        );
     }
 
     public static bool TryDrawWithDefaultSettings(IEnumerable<Rectangle> rectangles, string path)
     {
         var rectanglesList = rectangles.ToList();
-
-        if (rectanglesList.Count == 0)
-            return false;
         
-        using var pen = new Pen(DefaultPenColor, DefaultPenWidth);
-        var bound = GetBoundingRectangle(rectanglesList);
-        using var bitmap = new Bitmap(bound.Right - bound.Left + DefaultPadding, bound.Bottom - bound.Top + DefaultPadding);
-        using var graphics = Graphics.FromImage(bitmap);
-        graphics.Clear(Color.White);
-        foreach (var rect in rectanglesList)
-        {
-            var shiftedRect = new Rectangle(
-                rect.X - bound.Left + DefaultPadding / 2,
-                rect.Y - bound.Top + DefaultPadding / 2,
-                rect.Width,
-                rect.Height);
-            graphics.DrawRectangle(pen, shiftedRect);
-        }
-        var directory = Path.GetDirectoryName(Path.GetFullPath(path));
-
-        if (!string.IsNullOrEmpty(directory))
-            Directory.CreateDirectory(directory);
-        bitmap.Save(path, ImageFormat.Png);
+        RenderToFile(
+            rectanglesList,
+            DefaultPenColor,
+            DefaultPenWidth,
+            Color.White,
+            DefaultPadding, 
+            path
+        );
 
         return true;
     }
-    
+
     private static Rectangle GetBoundingRectangle(IReadOnlyList<Rectangle> rectangles)
     {
         var leftX = rectangles.Min(r => r.X);
@@ -70,5 +49,42 @@ public sealed class RectangleCloudRenderer(
         var topY = rectangles.Min(r => r.Y);
         var bottomY = rectangles.Max(r => r.Y + r.Height);
         return new Rectangle(new Point(leftX, topY), new Size(rightX - leftX, bottomY - topY));
+    }
+
+    private static void RenderToFile(
+        IReadOnlyList<Rectangle> rectangles,
+        Color penColor,
+        float penWidth,
+        Color background,
+        int padding,
+        string path)
+    {
+        if (rectangles.Count == 0)
+            return;
+
+        var bound = GetBoundingRectangle(rectangles);
+
+        using var bitmap = new Bitmap(
+            bound.Width + padding * 2,
+            bound.Height + padding * 2);
+        using var graphics = Graphics.FromImage(bitmap);
+        using var pen = new Pen(penColor, penWidth);
+        graphics.Clear(background);
+
+        foreach (var rect in rectangles)
+        {
+            graphics.DrawRectangle(
+                pen,
+                rect.X - bound.Left + padding,
+                rect.Y - bound.Top + padding,
+                rect.Width,
+                rect.Height);
+        }
+
+        var directory = Path.GetDirectoryName(Path.GetFullPath(path));
+        if (!string.IsNullOrEmpty(directory))
+            Directory.CreateDirectory(directory);
+
+        bitmap.Save(path, ImageFormat.Png);
     }
 }
