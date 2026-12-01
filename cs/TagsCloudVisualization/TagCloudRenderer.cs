@@ -48,15 +48,6 @@ public sealed class TagCloudRenderer(float penWidth, Color penColor, Color backg
         backgroundColor = color;
         return this;
     }
-    
-    private static Rectangle GetBoundingRectangle(IReadOnlyList<Rectangle> rectangles)
-    {
-        var leftX = rectangles.Min(r => r.X);
-        var rightX = rectangles.Max(r => r.X + r.Width);
-        var topY = rectangles.Min(r => r.Y);
-        var bottomY = rectangles.Max(r => r.Y + r.Height);
-        return new Rectangle(new Point(leftX, topY), new Size(rightX - leftX, bottomY - topY));
-    }
 
     private static bool TryRenderToFile(
         IReadOnlyList<Rectangle> rectangles,
@@ -69,7 +60,7 @@ public sealed class TagCloudRenderer(float penWidth, Color penColor, Color backg
         if (rectangles.Count == 0)
             return false;
 
-        var bound = GetBoundingRectangle(rectangles);
+        var bound = rectangles.GetBoundingRectangle();
 
         using var bitmap = new Bitmap(
             bound.Width + padding * 2,
