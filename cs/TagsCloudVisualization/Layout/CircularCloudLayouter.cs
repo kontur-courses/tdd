@@ -30,7 +30,7 @@ public class CircularCloudLayouter(Point center, IPlacementPointSource placement
             return rectangle;
         }
 
-        throw new ArgumentOutOfRangeException($"No suitable placement point found for rectangle of size {rectangleSize}");
+        throw new InvalidOperationException($"No suitable placement point found for rectangle of size {rectangleSize}");
     }
 
     private static Rectangle CreateCenteredAt(Point center, Size size) =>
