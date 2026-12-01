@@ -6,8 +6,8 @@ public class CircularCloudLayouter
 {
     private readonly Point center;
     private readonly List<Rectangle> rectangles = new();
-    private readonly Dictionary<Size, double> nextAngles = new();
-
+    private Size cachedRectangleSize = Size.Empty;
+    private double cachedNextAngle;
     
     public CircularCloudLayouter(Point center)
     {
@@ -25,8 +25,14 @@ public class CircularCloudLayouter
         }
         
         const double angleStep = 0.25;
-
-        for (var angle = nextAngles.GetValueOrDefault(rectangleSize);
+        
+        var isCandidateBigger =
+            rectangleSize.Width >= cachedRectangleSize.Width &&
+            rectangleSize.Height >= cachedRectangleSize.Height;
+        
+        var startAngle = isCandidateBigger ? cachedNextAngle : 0.0;
+        
+        for (var angle = startAngle;
              ; 
              angle += angleStep)
         {
@@ -36,7 +42,12 @@ public class CircularCloudLayouter
             if (!HasEnoughSpace(candidate)) { continue; }
             
             rectangles.Add(candidate);
-            nextAngles[rectangleSize] = angle + angleStep;
+            
+            if (isCandidateBigger)
+            {
+                cachedRectangleSize = rectangleSize;
+                cachedNextAngle = angle + angleStep;
+            }
             
             return candidate;
         }
