@@ -27,7 +27,9 @@ public class CloudCompactor_Should
 
         var result = compactor.MoveTowardsCenter(farRectangle);
 
-        result.Should().Be(new Rectangle(-5, -5, 10, 10));
+        result.Should().Be(
+            new Rectangle(-5, -5, 10, 10),
+            because: "без препятствий прямоугольник должен сдвинуться так, чтобы его центр совпал с центром облака");
     }
 
     [Test]
@@ -37,7 +39,9 @@ public class CloudCompactor_Should
 
         var result = compactor.MoveTowardsCenter(centered);
 
-        result.Should().Be(centered);
+        result.Should().Be(
+            centered,
+            because: "прямоугольник, уже отцентрированный относительно центра облака, должен остаться на месте");
     }
 
     [Test]
@@ -48,7 +52,9 @@ public class CloudCompactor_Should
 
         var result = compactor.MoveTowardsCenter(farRectangle);
 
-        result.Should().Be(new Rectangle(5, -5, 10, 10));
+        result.Should().Be(
+            new Rectangle(5, -5, 10, 10),
+            because: "при встрече с препятствием прямоугольник должен остановиться вплотную к нему без пересечения");
     }
     
     [Test]
@@ -58,6 +64,8 @@ public class CloudCompactor_Should
 
         var result = compactor.MoveTowardsCenter(oddRectangle);
 
-        result.Should().Be(new Rectangle(-5, -5, 11, 11));
+        result.Should().Be(
+            new Rectangle(-5, -5, 11, 11),
+            because: "для сторон нечётной длины округление до целых координат должно ставить прямоугольник в ближайшую к центру позицию");
     }
 }

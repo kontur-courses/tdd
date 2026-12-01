@@ -17,7 +17,7 @@ public class ArchimedeanSpiral_Should
 
         var first = spiral.GetPoints().First();
 
-        first.Should().Be(Center);
+        first.Should().Be(Center, because: "первая точка спирали должна совпадать с её центром");
     }
 
     [Test]
@@ -27,18 +27,21 @@ public class ArchimedeanSpiral_Should
 
         var points = spiral.GetPoints().Take(5000).ToArray();
 
-        Distance(points[4999]).Should().BeGreaterThan(Distance(points[100]));
+        Distance(points[4999]).Should().BeGreaterThan(
+            Distance(points[100]),
+            because: "далёкие точки спирали должны находиться дальше от центра, чем ближние");
     }
 
-    [TestCase(0, 1)]
-    [TestCase(-1, 1)]
-    [TestCase(1, 0)]
-    [TestCase(1, -1)]
+    [TestCase(0, 1, TestName = "RadiusStepEqualsZero")]
+    [TestCase(-1, 1, TestName = "RadiusStepEqualsNegative")]
+    [TestCase(1, 0, TestName = "ArcStepEqualsZero")]
+    [TestCase(1, -1, TestName = "ArcStepEqualsNegative")]
     public void Constructor_NonPositiveStep_Throws(double radiusStep, double arcStep)
     {
         var act = () => new ArchimedeanSpiral(Center, radiusStep, arcStep);
 
-        act.Should().Throw<ArgumentException>();
+        act.Should().Throw<ArgumentException>(
+            because: "неположительные шаги радиуса или дуги недопустимы для построения спирали");
     }
 
     private static double Distance(Point p) =>

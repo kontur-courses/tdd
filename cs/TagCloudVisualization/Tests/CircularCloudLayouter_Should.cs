@@ -18,7 +18,7 @@ public class CircularCloudLayouter_Should
     
     private static readonly Point Center = new(1000, 1000);
     
-    private CircularCloudLayouter layouter;
+    private CircularCloudLayouter layouter = null!;
     
     [SetUp]
     public void SetUp() => layouter = new CircularCloudLayouter(Center);
@@ -48,8 +48,8 @@ public class CircularCloudLayouter_Should
         var cx = rect.Left + rect.Width / 2.0;
         var cy = rect.Top + rect.Height / 2.0;
 
-        cx.Should().Be(Center.X);
-        cy.Should().Be(Center.Y);
+        cx.Should().Be(Center.X, because: "центр первого прямоугольника по X должен совпадать с центром облака");
+        cy.Should().Be(Center.Y, because: "центр первого прямоугольника по Y должен совпадать с центром облака");
     }
 
     [Test]
@@ -59,8 +59,8 @@ public class CircularCloudLayouter_Should
         
         var rectangle = layouter.PutNextRectangle(size);
         
-        rectangle.Width.Should().Be(size.Width);
-        rectangle.Height.Should().Be(size.Height);
+        rectangle.Width.Should().Be(size.Width, because: "ширина прямоугольника должна соответствовать запрошенному размеру");
+        rectangle.Height.Should().Be(size.Height, because: "высота прямоугольника должна соответствовать запрошенному размеру");
     }
 
     [Test]
@@ -85,7 +85,10 @@ public class CircularCloudLayouter_Should
         for (var i = 0; i < rectangles.Length; i++)
         for (var j = i + 1; j < rectangles.Length; j++)
         {
-            rectangles[i].IntersectsWith(rectangles[j]).Should().BeFalse();
+            rectangles[i].IntersectsWith(rectangles[j]).Should().BeFalse(
+                because: "прямоугольники {0} и {1} в облаке не должны пересекаться",
+                i,
+                j);
         }
     }
 
@@ -131,7 +134,10 @@ public class CircularCloudLayouter_Should
         
         var symmetryRatio = radii.Min() / radii.Max();
         
-        symmetryRatio.Should().BeGreaterThan(MinSymmetryRatio);
+        symmetryRatio.Should().BeGreaterThan(
+            MinSymmetryRatio,
+            because: "облако тегов должно иметь форму, близкую к кругу, с коэффициентом симметрии выше {0}",
+            MinSymmetryRatio);
     }
 
     [Test]
@@ -155,7 +161,10 @@ public class CircularCloudLayouter_Should
 
         var density = rectanglesArea / boundingArea;
 
-        density.Should().BeGreaterThan(MinDensity);
+        density.Should().BeGreaterThan(
+            MinDensity,
+            because: "плотность заполнения ограничивающего прямоугольника должна быть выше {0}",
+            MinDensity);
     }
 
     [Test]
@@ -175,8 +184,18 @@ public class CircularCloudLayouter_Should
         var boundsCenterX = bounds.Left + bounds.Width / 2.0;
         var boundsCenterY = bounds.Top + bounds.Height / 2.0;
 
-        boundsCenterX.Should().BeApproximately(Center.X, CenterOffsetTolerance);
-        boundsCenterY.Should().BeApproximately(Center.Y, CenterOffsetTolerance);
+        boundsCenterX.Should().BeApproximately(
+            Center.X,
+            CenterOffsetTolerance,
+            because: "центр границ облака по X должен находиться в пределах допуска {0} от центра ({1})",
+            CenterOffsetTolerance,
+            Center.X);
+        boundsCenterY.Should().BeApproximately(
+            Center.Y,
+            CenterOffsetTolerance,
+            because: "центр границ облака по Y должен находиться в пределах допуска {0} от центра ({1})",
+            CenterOffsetTolerance,
+            Center.Y);
     }
     
     [Test]
@@ -184,6 +203,8 @@ public class CircularCloudLayouter_Should
     {
         var rect = layouter.PutNextRectangle(new Size(0, 0));
 
-        rect.Size.Should().Be(Size.Empty);
+        rect.Size.Should().Be(
+            Size.Empty,
+            because: "прямоугольник нулевого размера должен приводить к пустому Size.Empty");
     }
 }
