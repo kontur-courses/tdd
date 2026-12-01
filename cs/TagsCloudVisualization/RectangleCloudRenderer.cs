@@ -7,10 +7,7 @@ public sealed class RectangleCloudRenderer(
     Color penColor,
     float penWidth,
     Color backgroundColor)
-    : IDisposable
 {
-    private readonly Pen pen = new(penColor, penWidth);
-    
     private const int DefaultPadding = 20;
     private const float DefaultPenWidth = 2f;
     private static readonly Color DefaultPenColor = Color.Red;
@@ -22,6 +19,7 @@ public sealed class RectangleCloudRenderer(
         var centerX = bitmap.Width / 2;
         var centerY = bitmap.Height / 2;
         var layouter = new CircularCloudLayouter(new Point(centerX, centerY));
+        using var pen = new Pen(penColor, penWidth);
         for (var i = 0; i < rectanglesAmount; i++)
         {
             var toDrawRectangle = layouter.PutNextRectangle(createSize());
@@ -73,6 +71,4 @@ public sealed class RectangleCloudRenderer(
         var bottomY = rectangles.Max(r => r.Y + r.Height);
         return new Rectangle(new Point(leftX, topY), new Size(rightX - leftX, bottomY - topY));
     }
-    
-    public void Dispose() => pen.Dispose();
 }
