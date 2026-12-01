@@ -57,9 +57,6 @@ public sealed class TagCloudRenderer(float penWidth, Color penColor, Color backg
         int padding,
         string path)
     {
-        if (rectangles.Count == 0)
-            return;
-
         var bound = rectangles.GetBoundingRectangle();
 
         using var bitmap = new Bitmap(
