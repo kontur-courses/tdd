@@ -16,19 +16,23 @@ public class CircularCloudLayouter(Point center)
     /// <summary>
     /// Находит ближайшую свободную позицию на спирали и помещает прямоугольник
     /// </summary>
-    /// <param name="rectangleSize">Размеры прямоугольника</param>
+    /// <param name="rectangleSize">Размеры прямоугольника. Отрицательные стороны берутся по модулю</param>
     /// <returns>Размещенный прямоугольник</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Ширина или высота меньше либо равна нулю</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Одна из сторон равна нулю
+    /// </exception>
     public Rectangle PutNextRectangle(Size rectangleSize)
     {
-        if (rectangleSize.Width <= 0 || rectangleSize.Height <= 0)
+        if (rectangleSize.Width == 0 || rectangleSize.Height == 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(rectangleSize), "Both sides must be positive.");
+            throw new ArgumentOutOfRangeException(nameof(rectangleSize),
+                "Both sides must have a nonzero absolute value");
         }
 
-        var left = center.X - rectangleSize.Width / 2;
-        var top = center.Y - rectangleSize.Height / 2;
-        var step = Math.Max(1.0, Math.Min(rectangleSize.Width, rectangleSize.Height) / 8.0);
+        var size = new Size(Math.Abs(rectangleSize.Width), Math.Abs(rectangleSize.Height));
+        var left = center.X - size.Width / 2;
+        var top = center.Y - size.Height / 2;
+        var step = Math.Max(1.0, Math.Min(size.Width, size.Height) / 8.0);
 
         // Начинаем с центра, для того чтобы использовать свободные места внутри облака
         var angle = 0.0;
@@ -38,7 +42,7 @@ public class CircularCloudLayouter(Point center)
             var (sin, cos) = Math.SinCos(angle);
             var x = left + (int)Math.Round(radius * cos);
             var y = top + (int)Math.Round(radius * sin);
-            var candidate = new Rectangle(new Point(x, y), rectangleSize);
+            var candidate = new Rectangle(new Point(x, y), size);
             if (IsFree(candidate))
             {
                 rectangles.Add(candidate);

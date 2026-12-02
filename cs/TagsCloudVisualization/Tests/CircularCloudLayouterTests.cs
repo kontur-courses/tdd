@@ -2,7 +2,7 @@ using System.Drawing;
 using FluentAssertions;
 using NUnit.Framework;
 
-namespace TagsCloudVisualization;
+namespace TagsCloudVisualization.Tests;
 
 /// <summary>
 /// Проверка геометрии облака и размеров
@@ -22,7 +22,7 @@ public class CircularCloudLayouterTests
     /// <param name="height">Высота первого прямоугольника</param>
     [TestCase(20, 10)]
     [TestCase(21, 11)]
-    public void FirstRectangleIsCentered(int width, int height)
+    public void PutNextRectangle_FirstRectangle_CentersRectangleAndPreservesSize(int width, int height)
     {
         var center = new Point(32, -17);
         var layouter = new CircularCloudLayouter(center);
@@ -41,7 +41,7 @@ public class CircularCloudLayouterTests
     /// Проверяет, что все прямоугольники сохраняют заданные размеры и попарно не пересекаются
     /// </summary>
     [Test]
-    public void RectanglesKeepTheirSizesAndDoNotOverlap()
+    public void PutNextRectangle_MultipleRectangles_PreservesSizesWithoutOverlaps()
     {
         var layouter = new CircularCloudLayouter(Point.Empty);
         var random = new Random(42);
@@ -69,7 +69,7 @@ public class CircularCloudLayouterTests
     /// наименьшая должна составлять хотя бы 85% от наибольшей
     /// </summary>
     [Test]
-    public void CloudExtendsAboutEquallyInAllDirectionsFromCenter()
+    public void PutNextRectangle_IdenticalSquares_ExtendsCloudEvenlyFromCenter()
     {
         var center = new Point(70, -35);
         var layouter = new CircularCloudLayouter(center);
@@ -101,7 +101,7 @@ public class CircularCloudLayouterTests
     /// Проверяет, что 64 квадрата занимают не менее 70% площади круга, охватывающего облако
     /// </summary>
     [Test]
-    public void SquaresCoverAtLeastSeventyPercentOfTheirEnclosingCircle()
+    public void PutNextRectangle_IdenticalSquares_FillsAtLeastSeventyPercentOfEnclosingCircle()
     {
         var center = Point.Empty;
         var layouter = new CircularCloudLayouter(center);
@@ -122,15 +122,34 @@ public class CircularCloudLayouterTests
     }
 
     /// <summary>
-    /// Проверяет, что нулевая или отрицательная сторона приводит к исключению с именем параметра rectangleSize
+    /// Проверяет, что отрицательные стороны преобразуются в положительные при размещении
+    /// </summary>
+    /// <param name="width">Ширина проверяемого прямоугольника</param>
+    /// <param name="height">Высота проверяемого прямоугольника</param>
+    [TestCase(-20, 10)]
+    [TestCase(20, -10)]
+    [TestCase(-20, -10)]
+    public void PutNextRectangle_NegativeSide_UsesAbsoluteSize(int width, int height)
+    {
+        var layouter = new CircularCloudLayouter(Point.Empty);
+        var size = new Size(width, height);
+        var expected = new Rectangle(-10, -5, 20, 10);
+
+        var rectangle = layouter.PutNextRectangle(size);
+
+        rectangle.Should().Be(expected);
+    }
+
+    /// <summary>
+    /// Проверяет исключение для нулевой стороны или стороны, модуль которой выходит за пределы int
     /// </summary>
     /// <param name="width">Ширина проверяемого прямоугольника</param>
     /// <param name="height">Высота проверяемого прямоугольника</param>
     [TestCase(0, 10)]
     [TestCase(10, 0)]
-    [TestCase(-1, 10)]
-    [TestCase(10, -1)]
-    public void RejectsSizesWithNonPositiveSides(int width, int height)
+    [TestCase(int.MinValue, 10)]
+    [TestCase(10, int.MinValue)]
+    public void PutNextRectangle_ZeroOrIntMinValueSide_ThrowsArgumentOutOfRangeException(int width, int height)
     {
         var layouter = new CircularCloudLayouter(Point.Empty);
         var size = new Size(width, height);
@@ -147,7 +166,7 @@ public class CircularCloudLayouterTests
     /// Размещает 64 одинаковых квадрата для проверок формы и плотности облака
     /// </summary>
     /// <param name="layouter">Экземпляр раскладчика с заданным центром</param>
-    /// <returns>Массив размещённых квадрато</returns>
+    /// <returns>Массив размещённых квадратов</returns>
     private static Rectangle[] PlaceSquares(CircularCloudLayouter layouter)
     {
         var rectangles = new Rectangle[64];
