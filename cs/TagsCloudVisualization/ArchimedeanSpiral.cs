@@ -1,5 +1,6 @@
 ﻿using System.Drawing;
 using TagsCloudVisualization.Abstractions;
+using TagsCloudVisualization.Extentsions; 
 namespace TagsCloudVisualization
 {
     public sealed class ArchimedeanSpiral : ISpiral
@@ -7,6 +8,9 @@ namespace TagsCloudVisualization
         private readonly Point center;
         private readonly double radiusStep;
         private readonly double angleStep;
+
+        private readonly PointGenerator pointGenerator;
+
 
         public ArchimedeanSpiral(Point center, double radiusStep = 0.5, double angleStep = Math.PI / 32)
         {
@@ -16,19 +20,12 @@ namespace TagsCloudVisualization
             this.center = center;
             this.radiusStep = radiusStep;
             this.angleStep = angleStep;
+            pointGenerator = new PointGenerator(center, radiusStep, angleStep);
         }
 
         public IEnumerable<Point> GetPoints()
         {
-            for(var i = 0; ;i++)
-            {
-                var angle = i * angleStep;
-                var radius = radiusStep * angle / (Math.PI * 2);
-
-                yield return new Point(
-                    (int)Math.Round(center.X + radius * Math.Cos(angle)), //  X координата 
-                    (int)Math.Round(center.Y + radius * Math.Sin(angle))); // Y координта
-            }
+            return pointGenerator;
         }
     }
 }

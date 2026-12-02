@@ -63,14 +63,14 @@ namespace TagsCloudVisualizationTest
         }
 
         [Test]
-        public void GetPoints_CalledTwice_ReturnsSameSequence()
+        public void GetPoints_CalledTwice_ReturnsNotSameSequence()
         {
             var spiral = new ArchimedeanSpiral(new Point(5, 5));
             var firstCall = spiral.GetPoints().Take(100).ToList();
 
             var secondCall = spiral.GetPoints().Take(100).ToList();
 
-            secondCall.Should().Equal(firstCall);
+            secondCall.Should().NotEqual(firstCall);
         }
 
         [TestCase(0)]
