@@ -17,7 +17,10 @@ public class ArchimedeanSpiralGenerator_Tests
     {
         var act = () => new ArchimedeanSpiralGenerator(new Point(0, 0), spiralStep: invalidSpiralStep);
 
-        act.Should().Throw<ArgumentOutOfRangeException>();
+        act.Should().Throw<ArgumentOutOfRangeException>()
+            .Where(ex => ex.ParamName == "spiralStep"
+                         && Equals(ex.ActualValue, invalidSpiralStep)
+                         && ex.Message.Contains(invalidSpiralStep.ToString()));
     }
 
     [TestCase(0)]
@@ -29,7 +32,10 @@ public class ArchimedeanSpiralGenerator_Tests
     {
         var act = () => new ArchimedeanSpiralGenerator(new Point(0, 0), angleStep: invalidAngleStep);
 
-        act.Should().Throw<ArgumentOutOfRangeException>();
+        act.Should().Throw<ArgumentOutOfRangeException>()
+            .Where(ex => ex.ParamName == "angleStep"
+                         && Equals(ex.ActualValue, invalidAngleStep)
+                         && ex.Message.Contains(invalidAngleStep.ToString()));
     }
 
     [TestCase(0, 0)]

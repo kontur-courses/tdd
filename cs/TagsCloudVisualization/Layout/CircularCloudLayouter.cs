@@ -5,7 +5,7 @@ namespace TagsCloudVisualization.Layout;
 public class CircularCloudLayouter
 {
     private readonly List<Rectangle> rectangles = new();
-     private readonly IEnumerator<Point> spiralPoints;
+    private readonly IEnumerator<Point> spiralPoints;
 
     public CircularCloudLayouter(Point center)
         : this(new ArchimedeanSpiralGenerator(center))
@@ -27,7 +27,9 @@ public class CircularCloudLayouter
     {
         if (rectangleSize.Width <= 0 || rectangleSize.Height <= 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(rectangleSize),
+            throw new ArgumentOutOfRangeException(
+                nameof(rectangleSize),
+                rectangleSize,
                 "Rectangle width and height must be positive.");
         }
 

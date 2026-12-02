@@ -8,13 +8,17 @@ public class ArchimedeanSpiralGenerator : ISpiralGenerator
     {
         if (!double.IsFinite(spiralStep) || spiralStep <= 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(spiralStep),
+            throw new ArgumentOutOfRangeException(
+                nameof(spiralStep),
+                spiralStep,
                 "Spiral step must be a positive finite number.");
         }
 
         if (!double.IsFinite(angleStep) || angleStep <= 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(angleStep),
+            throw new ArgumentOutOfRangeException(
+                nameof(angleStep),
+                angleStep,
                 "Angle step must be a positive finite number.");
         }
 

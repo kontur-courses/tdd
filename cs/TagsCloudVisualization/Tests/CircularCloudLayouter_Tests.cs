@@ -71,7 +71,10 @@ public class CircularCloudLayouter_Tests
 
         var act = () => layouter.PutNextRectangle(invalidSize);
 
-        act.Should().Throw<ArgumentOutOfRangeException>();
+        act.Should().Throw<ArgumentOutOfRangeException>()
+            .Where(ex => ex.ParamName == "rectangleSize"
+                         && Equals(ex.ActualValue, invalidSize)
+                         && ex.Message.Contains(invalidSize.ToString()));
     }
 
     [TestCase(10, 10)]
