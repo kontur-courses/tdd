@@ -4,11 +4,22 @@ using NUnit.Framework;
 
 namespace TagsCloudVisualization;
 
+/// <summary>
+/// Проверка геометрии облака и размеров
+/// </summary>
 [TestFixture]
 public class CircularCloudLayouterTests
 {
+    /// <summary>
+    /// Длина стороны квадратов для проверок формы и плотности
+    /// </summary>
     private const int SquareSide = 10;
 
+    /// <summary>
+    /// Проверяет сохранение размера и центрирование первого прямоугольника
+    /// </summary>
+    /// <param name="width">Ширина первого прямоугольника</param>
+    /// <param name="height">Высота первого прямоугольника</param>
     [TestCase(20, 10)]
     [TestCase(21, 11)]
     public void FirstRectangleIsCentered(int width, int height)
@@ -26,6 +37,9 @@ public class CircularCloudLayouterTests
         centerY.Should().BeApproximately(center.Y, 0.5);
     }
 
+    /// <summary>
+    /// Проверяет, что все прямоугольники сохраняют заданные размеры и попарно не пересекаются
+    /// </summary>
     [Test]
     public void RectanglesKeepTheirSizesAndDoNotOverlap()
     {
@@ -50,6 +64,10 @@ public class CircularCloudLayouterTests
         }
     }
 
+    /// <summary>
+    /// Сравнивает крайние проекции центров квадратов в восьми направлениях,
+    /// наименьшая должна составлять хотя бы 85% от наибольшей
+    /// </summary>
     [Test]
     public void CloudExtendsAboutEquallyInAllDirectionsFromCenter()
     {
@@ -79,6 +97,9 @@ public class CircularCloudLayouterTests
         shortest.Should().BePositive().And.BeGreaterThanOrEqualTo(longest * 0.85);
     }
 
+    /// <summary>
+    /// Проверяет, что 64 квадрата занимают не менее 70% площади круга, охватывающего облако
+    /// </summary>
     [Test]
     public void SquaresCoverAtLeastSeventyPercentOfTheirEnclosingCircle()
     {
@@ -100,6 +121,11 @@ public class CircularCloudLayouterTests
         coverage.Should().BeInRange(0.70, 1.0);
     }
 
+    /// <summary>
+    /// Проверяет, что нулевая или отрицательная сторона приводит к исключению с именем параметра rectangleSize
+    /// </summary>
+    /// <param name="width">Ширина проверяемого прямоугольника</param>
+    /// <param name="height">Высота проверяемого прямоугольника</param>
     [TestCase(0, 10)]
     [TestCase(10, 0)]
     [TestCase(-1, 10)]
@@ -117,6 +143,11 @@ public class CircularCloudLayouterTests
         putRectangle.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("rectangleSize");
     }
 
+    /// <summary>
+    /// Размещает 64 одинаковых квадрата для проверок формы и плотности облака
+    /// </summary>
+    /// <param name="layouter">Экземпляр раскладчика с заданным центром</param>
+    /// <returns>Массив размещённых квадрато</returns>
     private static Rectangle[] PlaceSquares(CircularCloudLayouter layouter)
     {
         var rectangles = new Rectangle[64];

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using TagsCloudVisualization;
 
+// Ищем папку проекта среди родительских папок сборки, чтобы читать актуальный конфиг при запуске
 var directory = new DirectoryInfo(AppContext.BaseDirectory);
 while (directory is not null)
 {
@@ -13,6 +14,7 @@ while (directory is not null)
     directory = directory.Parent;
 }
 
+// Если сборка находится вне папки проекта, берём файл конфига рядом с ней
 var settingsDirectory = directory?.FullName ?? AppContext.BaseDirectory;
 var settingsPath = Path.Combine(settingsDirectory, "appsettings.json");
 var settings = JsonSerializer.Deserialize<CloudConfig>(File.ReadAllText(settingsPath))
@@ -23,6 +25,7 @@ var outputDirectory = args.Length == 0
     : Path.GetFullPath(args[0]);
 Directory.CreateDirectory(outputDirectory);
 
+// Используем одну последовательность случайных чисел для всех раскладок, чтобы результат воспроизводился
 var random = new Random(settings.RandomSeed);
 foreach (var layout in settings.Layouts)
 {
