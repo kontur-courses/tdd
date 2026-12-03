@@ -1,13 +1,13 @@
-﻿using System;
+﻿using SixLabors.ImageSharp;
+using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace TagsCloudVisualization.Spiral
 {
-    internal class ArchimedeanSpiral : ISpiral
+    internal class ArchimedeanSpiral : IPointGenerator
     {
         private readonly PointF center;
         private readonly float step;
@@ -23,9 +23,9 @@ namespace TagsCloudVisualization.Spiral
         public ArchimedeanSpiral(PointF center, float step = 5, float angleStep = 0.01f)
         {
             if (step <= 0) throw new ArgumentException(
-                    $"Spiral step must be positive, got {step}.");
+                    $"Spiral step must be positive");
             if (angleStep <= 0) throw new ArgumentException(
-                    $"Spiral angleStep must be positive, got {angleStep}.");
+                    $"Spiral angleStep must be positive");
 
             this.center = center;
             this.step = step;

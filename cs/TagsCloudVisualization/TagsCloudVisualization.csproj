@@ -1,10 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
+    <PackageReference Include="SixLabors.ImageSharp.Drawing" Version="3.1.3" />
+  </ItemGroup>
+
+   <ItemGroup>
+		<InternalsVisibleTo Include="TagsCloudVisualizationTest" />
+   </ItemGroup>
 </Project>
