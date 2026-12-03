@@ -7,6 +7,7 @@ public class CircularCloudLayouter : ICloudLayouter
     private readonly Point center;
     private readonly ICandidatePositionSource positionSource;
     private readonly IPlacedRectangles placedRectangles;
+    private readonly SpiralCursorCache cursorCache = new();
 
     /// <summary>
     /// Создаёт раскладчик с заданным центром облака.
@@ -21,10 +22,8 @@ public class CircularCloudLayouter : ICloudLayouter
     public CircularCloudLayouter(Point center, ICandidatePositionSource positionSource, IPlacedRectangles placedRectangles)
     {
         this.center = center;
-        this.positionSource = positionSource ?? throw new ArgumentNullException(
-            nameof(positionSource), "Источник позиций должен быть задан.");
-        this.placedRectangles = placedRectangles ?? throw new ArgumentNullException(
-            nameof(placedRectangles), "Хранилище размещённых прямоугольников должно быть задано.");
+        this.positionSource = positionSource;
+        this.placedRectangles = placedRectangles;
     }
 
     /// <summary>
@@ -40,20 +39,41 @@ public class CircularCloudLayouter : ICloudLayouter
                 nameof(rectangleSize), rectangleSize, "Высота и ширина прямоугольника должны быть больше 0.");
         }
 
-        foreach (var offset in positionSource.GetOffsets())
+        if (positionSource is ArchimedeanSpiral spiral)
         {
-            var location = new Point(
-                center.X + offset.X - rectangleSize.Width / 2,
-                center.Y + offset.Y - rectangleSize.Height / 2);
-            var candidate = new Rectangle(location, rectangleSize);
+            var startAngle = cursorCache.GetStartAngle(rectangleSize);
+            foreach (var (offset, nextAngle) in spiral.GetOffsets(startAngle))
+            {
+                if (!TryPlaceRectangle(rectangleSize, offset, out var rectangle))
+                    continue;
 
-            if (placedRectangles.Intersects(candidate))
-                continue;
-
-            placedRectangles.Add(candidate);
-            return candidate;
+                cursorCache.Remember(rectangleSize, nextAngle);
+                return rectangle;
+            }
+        }
+        else
+        {
+            foreach (var offset in positionSource.GetOffsets())
+            {
+                if (TryPlaceRectangle(rectangleSize, offset, out var rectangle))
+                    return rectangle;
+            }
         }
 
         throw new InvalidOperationException("Источник позиций исчерпан, свободное место для прямоугольника не найдено.");
+    }
+
+    private bool TryPlaceRectangle(Size size, Point offset, out Rectangle rectangle)
+    {
+        var location = new Point(
+            center.X + offset.X - size.Width / 2,
+            center.Y + offset.Y - size.Height / 2);
+        rectangle = new Rectangle(location, size);
+
+        if (placedRectangles.Intersects(rectangle))
+            return false;
+
+        placedRectangles.Add(rectangle);
+        return true;
     }
 }

@@ -11,14 +11,17 @@ public sealed class ArchimedeanSpiral : ICandidatePositionSource
     private const double RadiusGrowth = 1.0;
 
     /// <inheritdoc />
-    public IEnumerable<Point> GetOffsets()
+    public IEnumerable<Point> GetOffsets() => GetOffsets(0.0).Select(position => position.Offset);
+
+    internal IEnumerable<(Point Offset, double NextAngle)> GetOffsets(double angle)
     {
-        for (var angle = 0.0; ; angle += AngleStep)
+        for (; ; angle += AngleStep)
         {
             var radius = RadiusGrowth * angle;
-            yield return new Point(
+            var offset = new Point(
                 (int)Math.Round(radius * Math.Cos(angle)),
                 (int)Math.Round(radius * Math.Sin(angle)));
+            yield return (offset, angle + AngleStep);
         }
     }
 }
