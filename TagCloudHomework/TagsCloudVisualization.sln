@@ -1,0 +1,62 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudVisualization", "TagsCloudVisualization\TagsCloudVisualization.csproj", "{1FA29AAD-0BF5-4782-AE25-3D2442A83717}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudVisualization.Tests", "TagsCloudVisualization.Tests\TagsCloudVisualization.Tests.csproj", "{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudVisualization.Examples", "TagsCloudVisualization.Examples\TagsCloudVisualization.Examples.csproj", "{D3919A93-2AF8-4D45-948C-41210648D8AB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Debug|x64.Build.0 = Debug|Any CPU
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Debug|x86.Build.0 = Debug|Any CPU
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Release|x64.ActiveCfg = Release|Any CPU
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Release|x64.Build.0 = Release|Any CPU
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Release|x86.ActiveCfg = Release|Any CPU
+		{1FA29AAD-0BF5-4782-AE25-3D2442A83717}.Release|x86.Build.0 = Release|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Debug|x64.Build.0 = Debug|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Debug|x86.Build.0 = Debug|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Release|x64.ActiveCfg = Release|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Release|x64.Build.0 = Release|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Release|x86.ActiveCfg = Release|Any CPU
+		{29B5E5C8-D3C7-45D5-8F9F-40E16582375B}.Release|x86.Build.0 = Release|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Debug|x64.Build.0 = Debug|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Debug|x86.Build.0 = Debug|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Release|x64.ActiveCfg = Release|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Release|x64.Build.0 = Release|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Release|x86.ActiveCfg = Release|Any CPU
+		{D3919A93-2AF8-4D45-948C-41210648D8AB}.Release|x86.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
