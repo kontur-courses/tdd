@@ -1,7 +1,6 @@
 ﻿using SkiaSharp;
 using System.Drawing;
 using TagsCloudVisualization.Layout;
-using TagsCloudVisualization.Tests.TestInfrastructure;
 using TagsCloudVisualization.Visualization;
 
 var renderer = new BitmapCloudRenderer();
