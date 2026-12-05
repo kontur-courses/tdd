@@ -7,7 +7,7 @@ namespace TagsCloudVisualization.Layout
 		private readonly Point center;
 		private readonly double radiusPerTurn;
 		private readonly double angleStep;
-		private double angle;
+		private double angle = 0;
 		private bool isFirstCall = true;
 		public ArchimedeanSpiral(Point center, double radiusPerTurn = 10, double angleStep = 0.2) 
 		{
@@ -27,16 +27,12 @@ namespace TagsCloudVisualization.Layout
 
 		public Point GetNextPoint()
 		{
-			if (isFirstCall)
-			{
-				isFirstCall = false;
-				return center;
-			}
-
-			angle += angleStep;
 			var radius = radiusPerTurn / (2 * Math.PI) * angle;
 			var x = center.X + (int)Math.Round(radius * Math.Cos(angle));
 			var y = center.Y + (int)Math.Round(radius * Math.Sin(angle));
+			
+			angle += angleStep;
+
 			return new Point(x, y);
 		}
 	}

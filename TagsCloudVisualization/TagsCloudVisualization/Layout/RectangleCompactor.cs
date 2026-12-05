@@ -18,7 +18,10 @@ namespace TagsCloudVisualization.Layout
 				var dx = Math.Sign(center.X - rectCenter.X);
 				var dy = Math.Sign(center.Y - rectCenter.Y);
 
-				if (dx == 0 && dy == 0) break;
+				if (dx == 0 && dy == 0)
+				{
+					break;
+				}
 
 				var moved = false;
 
@@ -61,7 +64,10 @@ namespace TagsCloudVisualization.Layout
 					}
 				}
 
-				if (!moved) break;
+				if (!moved)
+				{
+					break;
+				}
 			}
 
 			return result;

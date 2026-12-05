@@ -31,7 +31,10 @@ namespace TagsCloudVisualization.Layout
 				var point = spiral.GetNextPoint();
 				var candidate = rectangleSize.CenteredAt(point);
 
-				if (candidate.IntersectsWithAny(rectangles)) continue;
+				if (candidate.IntersectsWithAny(rectangles))
+				{
+					continue;
+				}
 
 				var compacted = compactor.Compact(candidate, rectangles, center);
 				rectangles.Add(compacted);
