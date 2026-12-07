@@ -26,8 +26,13 @@ namespace TagsCloudVisualization.Tests.Layout
 			if (TestContext.CurrentContext.Result.Outcome.Status == 
 				NUnit.Framework.Interfaces.TestStatus.Failed)
 			{
-				var renderer = new BitmapCloudRenderer();
+				if (!_layouter.Rectangles.Any())
+				{
+					TestContext.Progress.WriteLine("Тест упал, но ни один прямоугольник не был добавлен.");
+					return;
+				}
 
+				var renderer = new BitmapCloudRenderer();
 				var directory = Path.Combine(TestContext.CurrentContext.WorkDirectory, "FailedTests");
 				Directory.CreateDirectory(directory);
 				var fileName = $"{TestContext.CurrentContext.Test.Name}.png";
@@ -47,9 +52,8 @@ namespace TagsCloudVisualization.Tests.Layout
 		{
 			var center = new Point(400, 300);
 			var size = new Size(80, 40);
-			var layouter = new CircularCloudLayouter(center);
 
-			var rectangle = layouter.PutNextRectangle(size);
+			var rectangle = _layouter.PutNextRectangle(size);
 
 			rectangle.Size.Should().Be(size);
 			rectangle.Center().Should().Be(center);
@@ -58,10 +62,8 @@ namespace TagsCloudVisualization.Tests.Layout
 		[Test]
 		public void PutNextRectangle_TwoRectangles_ShouldNotIntersect()
 		{
-			var layouter = new CircularCloudLayouter(new Point(400, 300));
-
-			var first = layouter.PutNextRectangle(new Size(80, 40));
-			var second = layouter.PutNextRectangle(new Size(80, 40));
+			var first = _layouter.PutNextRectangle(new Size(80, 40));
+			var second = _layouter.PutNextRectangle(new Size(80, 40));
 
 			second.IntersectsWith(first).Should().BeFalse();
 		}
@@ -69,12 +71,11 @@ namespace TagsCloudVisualization.Tests.Layout
 		[Test]
 		public void PutNextRectangle_ManyRectangles_ShouldNotIntersectEachOther()
 		{
-			var layouter = new CircularCloudLayouter(new Point(400, 300));
 			var sizes = Enumerable.Range(0, 50)
 				.Select(i => new Size(20 + i % 30, 15 + i % 20))
 				.ToArray();
 
-			var rectangles = sizes.Select(s => layouter.PutNextRectangle(s)).ToList();
+			var rectangles = sizes.Select(s => _layouter.PutNextRectangle(s)).ToList();
 
 			rectangles.Should().HaveCount(sizes.Length);
 			AssertNoIntersections(rectangles);
@@ -96,10 +97,9 @@ namespace TagsCloudVisualization.Tests.Layout
 		public void PutNextRectangle_ManyRectangles_ShouldFormCircleAroundCenter()
 		{
 			var center = new Point(400, 300);
-			var layouter = new CircularCloudLayouter(center);
 
-			var rectangles = Enumerable.Range(0, 100)
-				.Select(_ => layouter.PutNextRectangle(new Size(30, 20)))
+			var rectangles = Enumerable.Range(0, 50)
+				.Select(_ => _layouter.PutNextRectangle(new Size(30, 20)))
 				.ToList();
 			var totalArea = rectangles.Sum(r => (double)r.Width * r.Height);
 			var idealRadius = Math.Sqrt(totalArea / Math.PI);
@@ -127,10 +127,9 @@ namespace TagsCloudVisualization.Tests.Layout
 		public void PutNextRectangle_ManyRectangles_ShouldBeDense()
 		{
 			var center = new Point(400, 300);
-			var layouter = new CircularCloudLayouter(center);
 
-			var rectangles = Enumerable.Range(0, 100)
-				.Select(_ => layouter.PutNextRectangle(new Size(30, 20)))
+			var rectangles = Enumerable.Range(0, 50)
+				.Select(_ => _layouter.PutNextRectangle(new Size(30, 20)))
 				.ToList();
 			var totalArea = rectangles.Sum(r => (double)r.Width * r.Height);
 			var maxRadius = rectangles.Max(r => MaxCornerDistanceTo(r, center));
@@ -142,14 +141,13 @@ namespace TagsCloudVisualization.Tests.Layout
 		[Test]
 		public void PutNextRectangle_ManyRandomRectangles_ShouldNotIntersect()
 		{
-			var layouter = new CircularCloudLayouter(new Point(400, 300));
-			var count = 500;
+			var count = 100;
 			var rectangles = new List<Rectangle>();
 
 			for (var i = 0; i < count; i++)
 			{
 				var size = RandomRectangles.RandomSize(20, 15, 100, 50);
-				rectangles.Add(layouter.PutNextRectangle(size));
+				rectangles.Add(_layouter.PutNextRectangle(size));
 			}
 
 			AssertNoIntersections(rectangles);

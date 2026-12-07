@@ -2,14 +2,14 @@
 
 namespace TagsCloudVisualization.Layout
 {
-	public class ArchimedeanSpiral : ISpiral
+	public class ArchimedeanSpiral : IPointGenerator
 	{
 		private readonly Point center;
 		private readonly double radiusPerTurn;
 		private readonly double angleStep;
 		private double angle = 0;
 		private bool isFirstCall = true;
-		public ArchimedeanSpiral(Point center, double radiusPerTurn = 10, double angleStep = 0.2) 
+		public ArchimedeanSpiral(Point center, double radiusPerTurn = 30, double angleStep = 0.5) 
 		{
 			if (radiusPerTurn <= 0)
 			{

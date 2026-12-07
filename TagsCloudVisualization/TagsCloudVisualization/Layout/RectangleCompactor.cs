@@ -5,12 +5,13 @@ namespace TagsCloudVisualization.Layout
 {
 	public class RectangleCompactor : IRectangleCompactor
 	{
-		private const int Step = 1;
 		private const int MaxIterations = 10000;
-
-		public Rectangle Compact(Rectangle candidate, IReadOnlyList<Rectangle> placed, Point center)
+		public Rectangle GetCompactedRectangle(Rectangle candidate, IReadOnlyList<Rectangle> placed, Point center)
 		{
 			var result = candidate;
+			// Адаптивный шаг: берем минимум из ширины и высоты, делим на 10
+			// или берем 1, если прямоугольник слишком маленький
+			int step = Math.Max(1, Math.Min(candidate.Width, candidate.Height) / 10);
 
 			for (var i = 0; i < MaxIterations; i++)
 			{
@@ -23,54 +24,34 @@ namespace TagsCloudVisualization.Layout
 					break;
 				}
 
-				var moved = false;
-
-				// Диагональ к центру, самы быстрый вариант
-				if (dx != 0 && dy != 0)
+				if (dx != 0 && dy != 0 && TryMove(ref result, placed, dx * step, dy * step))
 				{
-					var diagonal = result;
-					diagonal.Offset(dx * Step, dy * Step);
-
-					if (!diagonal.IntersectsWithAny(placed))
-					{
-						result = diagonal;
-						moved = true;
-					}
+					continue;
 				}
-
-				// Диагональ неполучается, пробуем по Х
-				if (!moved && dx != 0)
+				if (dx != 0 && TryMove(ref result, placed, dx * step, 0))
 				{
-					var horizontal = result;
-					horizontal.Offset(dx * Step, 0);
-
-					if (!horizontal.IntersectsWithAny(placed))
-					{
-						result = horizontal;
-						moved = true;
-					}
+					continue;
 				}
-
-				// Х не получилось, пробуем У
-				if (!moved && dy != 0)
+				if (dy != 0 && TryMove(ref result, placed, 0, dy * step))
 				{
-					var vertical = result;
-					vertical.Offset(0, dy * Step);
-
-					if (!vertical.IntersectsWithAny(placed))
-					{
-						result = vertical;
-						moved = true;
-					}
+					continue;
 				}
-
-				if (!moved)
-				{
-					break;
-				}
+				break;
 			}
-
 			return result;
+		}
+
+		private bool TryMove(ref Rectangle rect, IReadOnlyList<Rectangle> placed, int dx, int dy)
+		{
+			var moved = rect;
+			moved.Offset(dx, dy);
+
+			if (!moved.IntersectsWithAny(placed))
+			{
+				rect = moved;
+				return true;
+			}
+			return false;
 		}
 	}
 }

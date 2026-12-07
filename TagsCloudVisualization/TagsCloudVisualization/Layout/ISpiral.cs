@@ -2,7 +2,7 @@
 
 namespace TagsCloudVisualization.Layout
 {
-	public interface ISpiral
+	public interface IPointGenerator
 	{
 		Point GetNextPoint();
 	}

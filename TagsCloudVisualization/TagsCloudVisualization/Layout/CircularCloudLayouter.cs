@@ -5,18 +5,24 @@ namespace TagsCloudVisualization.Layout
 {
 	public class CircularCloudLayouter
 	{
-		private const int MaxPlacementAttempts = 100000;
 		private readonly Point center;
-		private readonly ISpiral spiral;
+		private readonly IPointGenerator pointGenerator;
 		private readonly IRectangleCompactor compactor;
 		private readonly List<Rectangle> rectangles = new();
 		public IReadOnlyList<Rectangle> Rectangles {  get { return rectangles; } }
 
-		public CircularCloudLayouter(Point center, ISpiral? spiral = null, IRectangleCompactor? compactor = null)
+		public CircularCloudLayouter(Point center)
 		{
 			this.center = center;
-			this.spiral = spiral ?? new ArchimedeanSpiral(center);
-			this.compactor = compactor ?? new RectangleCompactor();
+			pointGenerator = new ArchimedeanSpiral(center);
+			compactor = new RectangleCompactor();
+		}
+
+		public CircularCloudLayouter(Point center, IPointGenerator spiral, IRectangleCompactor compactor)
+		{
+			this.center = center;
+			this.pointGenerator = spiral;
+			this.compactor = compactor;
 		}
 
 		public Rectangle PutNextRectangle(Size rectangleSize)
@@ -26,9 +32,10 @@ namespace TagsCloudVisualization.Layout
 				throw new ArgumentException("Rectangle size must be pozitive.", nameof(rectangleSize));
 			}
 
-			for (var i = 0; i < MaxPlacementAttempts; i++)
-			{
-				var point = spiral.GetNextPoint();
+			while (true)
+			{// Спираль бесконечна. Ограничение было защитой от бесконечного цикла
+			 // Но эту защиту можно делать и в другом месте
+				var point = pointGenerator.GetNextPoint();
 				var candidate = rectangleSize.CenteredAt(point);
 
 				if (candidate.IntersectsWithAny(rectangles))
@@ -36,13 +43,10 @@ namespace TagsCloudVisualization.Layout
 					continue;
 				}
 
-				var compacted = compactor.Compact(candidate, rectangles, center);
+				var compacted = compactor.GetCompactedRectangle(candidate, rectangles, center);
 				rectangles.Add(compacted);
 				return compacted;
 			}
-
-			throw new InvalidOperationException(
-				$"Failed to place rectangle of size {rectangleSize} after {MaxPlacementAttempts} attempts.");	
 		}
 	}
 }

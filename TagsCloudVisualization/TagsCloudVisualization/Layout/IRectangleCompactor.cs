@@ -4,6 +4,6 @@ namespace TagsCloudVisualization.Layout
 {
 	public interface IRectangleCompactor
 	{
-		Rectangle Compact(Rectangle candidate, IReadOnlyList<Rectangle> placed, Point center);
+		Rectangle GetCompactedRectangle(Rectangle candidate, IReadOnlyList<Rectangle> placed, Point center);
 	}
 }
