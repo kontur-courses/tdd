@@ -1,11 +1,10 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using SkiaSharp;
+
 
 namespace TagsCloudVisualization.Models
 {
@@ -13,81 +12,113 @@ namespace TagsCloudVisualization.Models
     {
         private const int Margin = 40;
 
-        private static readonly Color[] Colors =
+        private static readonly SKColor[] Colors =
         {
-            Color.LightSteelBlue,
-            Color.LightSkyBlue,
-            Color.LightSalmon,
-            Color.LightGreen,
-            Color.Plum,
-            Color.Khaki
+            new SKColor(176, 196, 222), // LightSteelBlue
+            new SKColor(135, 206, 250), // LightSkyBlue
+            new SKColor(255, 160, 122), // LightSalmon
+            new SKColor(144, 238, 144), // LightGreen
+            new SKColor(221, 160, 221), // Plum
+            new SKColor(240, 230, 140)  // Khaki
         };
 
-        public static void Save( IEnumerable<Rectangle> rectangles,Point center,
+        public static void Save(List<Rectangle> rectangles,Point center,
                                 string filePath)
         {
-            var rectangleList = rectangles.ToList();
+            if (rectangles.Count() == 0)
+                throw new ArgumentException("Empty rectangles colection");
+            if (rectangles == null)
+                throw new NullReferenceException("Null rectangles collection");
 
-            if (rectangleList.Count== 0)
-                throw new ArgumentException();
 
-            var minX = Math.Min(center.X, rectangleList.Min(r => r.Left));
-            var minY = Math.Min(center.Y, rectangleList.Min(r => r.Top));
-            var maxX = Math.Max(center.X, rectangleList.Max(r => r.Right));
-            var maxY = Math.Max(center.Y, rectangleList.Max(r => r.Bottom));
+            var minX = Math.Min(center.X, rectangles.Min(r => r.Left));
+            var minY = Math.Min(center.Y, rectangles.Min(r => r.Top));
+            var maxX = Math.Max(center.X, rectangles.Max(r => r.Right));
+            var maxY = Math.Max(center.Y, rectangles.Max(r => r.Bottom));
 
             var imageWidth = maxX - minX + Margin * 2;
             var imageHeight = maxY - minY + Margin * 2;
 
-            var bitmap = new Bitmap(imageWidth, imageHeight);
-            var graphics = Graphics.FromImage(bitmap);
+            var imageInfo = new SKImageInfo(imageWidth, imageHeight);
 
-            graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            graphics.Clear(Color.White);
+            using var surface = SKSurface.Create(imageInfo);
 
-            var centerX = center.X - minX + Margin;
-            var centerY = center.Y - minY + Margin;
+            var canvas = surface.Canvas;
 
-            var centerPen = new Pen(Color.Red, 2);
+            canvas.Clear();
 
-            graphics.
-                DrawLine(
-                centerPen, centerX - 7, centerY,
-                centerX + 7, centerY);
-            graphics.
-                DrawLine(
-                centerPen, centerX, centerY - 7,
-                centerX, centerY + 7);
-           
-            for (var i = 0; i < rectangleList.Count; i++)
+            using var strokePaint = new SKPaint //рисовалка прямоугольников
             {
-                var rectangle = rectangleList[i];
+                Color = SKColors.DarkSlateGray,
+                IsAntialias = true,
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = 1
+            };
 
-                var drawingRectangle = 
-                    new Rectangle
-                    (
-                    rectangle.X - minX + Margin,
-                    rectangle.Y - minY + Margin,
-                    rectangle.Width,
-                    rectangle.Height
-                    );
+            using var fillPaint = new SKPaint //рисовалка внутренностей прямоугольников
+            {
+                IsAntialias = true,
+                Style = SKPaintStyle.Fill
+            };
 
+            for ( var i = 0; i < rectangles.Count;i++ )
+            {
+                var rectangle = rectangles[i];
 
-                var brush = new SolidBrush(Colors[i % Colors.Length]);
+                var left = (float)((long)rectangle.X - minX + Margin);
+                var top = (float)((long)rectangle.Y - minY + Margin);
 
-                var pen = new Pen(Color.DarkSlateGray, 1);
+                var drawingRectangle = new SKRect(
+                    left,
+                    top,
+                    left + rectangle.Width,
+                    top + rectangle.Height);
 
-                
-                graphics.FillRectangle(brush, drawingRectangle);
-                graphics.DrawRectangle(pen, drawingRectangle);
+                fillPaint.Color = Colors[i % Colors.Length];
+
+                canvas.DrawRect(drawingRectangle, fillPaint);
+                canvas.DrawRect(drawingRectangle, strokePaint);
             }
 
-            var directory = Path.GetDirectoryName(
-                Path.GetFullPath(filePath));
+            var centerX = (float)((long)center.X - minX + Margin);
+            var centerY = (float)((long)center.Y - minY + Margin);
 
-            Directory.CreateDirectory(directory!);
+            using var centerPaint = new SKPaint
+            {
+                Color = SKColors.Red,
+                IsAntialias = true,
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = 2
+            };
 
-            bitmap.Save(filePath, ImageFormat.Png);
+            canvas.DrawLine(
+                centerX - 7, centerY,
+                centerX + 7, centerY,
+                centerPaint);
+
+            canvas.DrawLine(
+                centerX, centerY - 7,
+                centerX, centerY + 7,
+                centerPaint);
+
+            using var image = surface.Snapshot();
+
+            using var encodedImage = image.Encode(
+                SKEncodedImageFormat.Png,
+                100);
+
+            if (encodedImage == null)
+                throw new InvalidOperationException("Could not encode image as PNG.");
+
+            var fullPath = Path.GetFullPath(filePath);
+            var directory = Path.GetDirectoryName(fullPath);
+
+            if (directory != null)
+                Directory.CreateDirectory(directory);
+
+            using var output = File.Create(fullPath);
+
+            encodedImage.SaveTo(output);
         }
     }
 }
