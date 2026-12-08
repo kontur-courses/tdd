@@ -11,7 +11,7 @@ namespace CircularCloudLayouterTests
     public class TagCloudRendererTests
     {
         [Test]
-        //[Explicit]
+        [Explicit]
         public void GenerateReadmeImages()
         {
             var solutionDirectory = FindSolutionDirectory();

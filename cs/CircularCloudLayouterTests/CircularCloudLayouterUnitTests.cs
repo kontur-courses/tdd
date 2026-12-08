@@ -1,12 +1,36 @@
 ﻿using FluentAssertions;
+using NUnit.Framework.Interfaces;
 using System.Drawing;
 using TagsCloudVisualization.Models;
-
+using CircularCloudLayouterTests;
 namespace CircularCloudLayouterTests
 {
     [TestFixture]
     public class CircularCloudLayouterUnitTests
     {
+        private CircularCloudLayouter layouter = null;
+        private Point center;
+        private readonly List<Rectangle> placedRectangles = new();
+
+        [SetUp]
+        public void SetUp()
+        {
+            this.center = Point.Empty;
+            layouter = new CircularCloudLayouter(center);
+            placedRectangles.Clear();
+        }
+
+        [Test]
+        public void TestVisualization_WhenAssertionFails()
+        {
+
+            var size = new Size(100, 50);
+
+            PutNextRectangle(size);
+
+            placedRectangles.Count.Should().Be(100);
+        }
+
         [TestCase(0, 50)]
         [TestCase(-100, 50)]
         [TestCase(100, 0)]
@@ -14,10 +38,9 @@ namespace CircularCloudLayouterTests
         [TestCase(0, 0)]
         public void PutNextRectangle_ThrowsArgumentOutOfRangeException_WhenSizeIsInvalid(int width, int height)
         {
-            var layouter = new CircularCloudLayouter(new Point(0, 0));
             var size = new Size(width, height);
 
-            Action action = () => layouter.PutNextRectangle(size);
+            Action action = () => PutNextRectangle(size);;
 
             action.Should().Throw<ArgumentOutOfRangeException>();
         }
@@ -29,11 +52,10 @@ namespace CircularCloudLayouterTests
         [TestCase(20, 200, TestName = "FirstRectangle_IsVertical")]
         [TestCase(200, 20, TestName = "FirstRectangle_IsHorizontal")]
         public void PutNextRectangle_ReturnsRectangleWithRequestedSize(int width, int height)
-        {
-            var layouter = new CircularCloudLayouter(new Point(0, 0));
+        { 
             var size = new Size(width, height);
 
-            var rectangle = layouter.PutNextRectangle(size);
+            var rectangle = PutNextRectangle(size);
 
             rectangle.Size.Should().Be(size);
         }
@@ -44,11 +66,11 @@ namespace CircularCloudLayouterTests
         public void PutNextRectangle_StartPointIsCorrect_WhenFirstRectangle(int centerX, int centerY,
                                                                     int width, int height)
         {
-            var center = new Point(centerX, centerY);
+            center = new Point(centerX, centerY);
             var size = new Size(width, height);
-            var layouter = new CircularCloudLayouter(center);
+            layouter = new CircularCloudLayouter(center);
 
-            var rectangle = layouter.PutNextRectangle(size);
+            var rectangle = PutNextRectangle(size);
 
             var expectedLocation = new Point(
                 centerX - width / 2,
@@ -60,8 +82,6 @@ namespace CircularCloudLayouterTests
         [Test]
         public void PutNextRectangle_ReturnsNonIntersectingRectangles_WhenManyRectanglesPlaced()
         {
-            var center = new Point(0, 0);
-            var layouter = new CircularCloudLayouter(center);
             var sizes = new[]
             {
                 new Size(50, 50),
@@ -78,7 +98,7 @@ namespace CircularCloudLayouterTests
 
             foreach (var size in sizes)
             {
-                rectangles.Add(layouter.PutNextRectangle(size));
+                rectangles.Add(PutNextRectangle(size));
             }
 
             for (var i = 0; i < rectangles.Count; i++)
@@ -93,12 +113,11 @@ namespace CircularCloudLayouterTests
         [Test]
         public void PutNextRectangle_CreatesDenseCloud_WhenManyEqualRectanglesPlaced()
         {
-            var layouter = new CircularCloudLayouter(new Point(0, 0));
             var sizes = Enumerable.Repeat(new Size(40, 40), 20);
             var rectangles = new List<Rectangle>();
 
             foreach (var size in sizes)
-                rectangles.Add(layouter.PutNextRectangle(size));
+                rectangles.Add(PutNextRectangle(size));
 
             var bounds = rectangles[0];
 
@@ -118,12 +137,11 @@ namespace CircularCloudLayouterTests
         [Test]
         public void PutNextRectangle_CreatesApproximatelyCircularCloud_WhenManyEqualRectanglesPlaced()
         {
-            var layouter = new CircularCloudLayouter(new Point(0, 0));
             var sizes = Enumerable.Repeat(new Size(40, 40), 20);
             var rectangles = new List<Rectangle>();
 
             foreach (var size in sizes)
-                rectangles.Add(layouter.PutNextRectangle(size));
+                rectangles.Add(PutNextRectangle(size));
 
             var bounds = rectangles[0];
 
@@ -134,6 +152,71 @@ namespace CircularCloudLayouterTests
                              / Math.Min(bounds.Width, bounds.Height);
 
             aspectRatio.Should().BeLessThan(1.5);
+        }
+
+        [TearDown]
+        public void SavePng_IfTestFailded()
+        {
+            var testResult = TestContext.CurrentContext.Result;
+
+            if (testResult.Outcome.Status != TestStatus.Failed) //если тест прошел нормально
+                return;
+
+            if (placedRectangles.Count == 0) //если рисовать нечего
+            {
+                TestContext.Progress.WriteLine($"No drown rectangles.");
+                return;
+            }
+
+            var projectDirectory = FindTestProjectDirectory();
+
+            var directory = Path.Combine(
+            projectDirectory,
+            "FailedTests");
+
+            Directory.CreateDirectory(directory);
+
+            var testName = TestContext.CurrentContext.Test.Name;
+            var invalidCharacters = Path.GetInvalidFileNameChars();
+            var safeTestName = new string(testName
+                                                .Select(c =>
+                                                invalidCharacters.Contains(c) ? '_' : c)
+                                                .ToArray());
+
+            var filePath = Path.Combine(directory,
+                $"{safeTestName}{DateTime.UtcNow.Hour}_{DateTime.UtcNow.Minute}_{DateTime.UtcNow.Second}.png");
+
+            TagCloudRenderer.Save(placedRectangles, center, filePath);
+
+            TestContext.Progress.WriteLine($"Tag cloud visualization saved to file {filePath}");
+            TestContext.Out.WriteLine($"Tag cloud visualization saved to file {filePath}");
+        }
+        private static string FindTestProjectDirectory()
+        {
+            var directory = new DirectoryInfo(
+                TestContext.CurrentContext.TestDirectory);
+
+            while (directory != null)
+            {
+                var projectFiles = directory.GetFiles("*.csproj");
+
+                if (projectFiles.Length > 0)
+                    return directory.FullName;
+
+                directory = directory.Parent;
+            }
+
+            throw new DirectoryNotFoundException(
+                "Could not find test project directory.");
+        }
+
+        private Rectangle PutNextRectangle(Size size)
+        {
+            var rectangle = layouter.PutNextRectangle(size); ;
+
+            placedRectangles.Add(rectangle);
+
+            return rectangle;
         }
     }
 }
