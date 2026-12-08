@@ -1,67 +1,43 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Drawing;
 
 namespace TagsCloudVisualization;
 
 public sealed class CircularCloudLayouter
 {
-    private readonly Point _center;
-    private readonly int _indent;
-    private readonly ArchimedeanSpiral _spiral;
-    private readonly RectangleCompactor _compactor;
-    private readonly List<Rectangle> _rectangles = new();
-    private readonly IReadOnlyList<Rectangle> _readOnlyRectangles;
+    private readonly RectangleGrid grid;
+    private readonly ArchimedeanSpiral archimedeanSpiral;
+    private readonly List<Rectangle> rectangles = new();
 
-    public Point Center => _center;
-    public IReadOnlyList<Rectangle> CloudRectangles => _readOnlyRectangles;
-    public int Indent => _indent;
+    public Point Center { get; }
+    public int Indent { get; }
+    public IReadOnlyList<Rectangle> CloudRectangles { get; }
 
-    public CircularCloudLayouter(Point center, double spiralStep = 0.05, double radiusOffset = 3.0, int indent = 0)
+    public CircularCloudLayouter(Point center, int indent = 0): this
+        (center, indent, new RectangleGrid(EstimateCellSize(indent)), new ArchimedeanSpiral(center))
+    { }
+
+    public CircularCloudLayouter(Point center, int indent, RectangleGrid grid, ArchimedeanSpiral archimedeanSpiral)
     {
-        if (spiralStep <= 0)
-            throw new ArgumentOutOfRangeException(nameof(spiralStep), "Spiral step must be positive.");
-        if (radiusOffset <= 0)
-            throw new ArgumentOutOfRangeException(nameof(radiusOffset), "Radius offset must be positive.");
         if (indent < 0)
-            throw new ArgumentOutOfRangeException(nameof(indent), "Indent must be non negative.");
+            throw new ArgumentOutOfRangeException(nameof(indent), indent, "Indent must be non-negative.");
 
-        _center = center;
-        _indent = indent;
-        _spiral = new ArchimedeanSpiral(center, spiralStep, radiusOffset);
-        _compactor = new RectangleCompactor(indent);
-        _readOnlyRectangles = _rectangles.AsReadOnly();
+        Center = center;
+        Indent = indent;
+        this.grid = grid ?? throw new ArgumentNullException(nameof(grid));
+        this.archimedeanSpiral = archimedeanSpiral ?? throw new ArgumentNullException(nameof(archimedeanSpiral));
+        CloudRectangles = rectangles.AsReadOnly();
     }
 
     public Rectangle PutNextRectangle(Size rectangleSize)
     {
-        RectangleFactory.EnsureValid(rectangleSize);
+        rectangleSize.EnsureValid();
 
-        if (_rectangles.Count == 0)
-        {
-            var first = RectangleFactory.CenteredAt(rectangleSize, _center);
-            _rectangles.Add(first);
-            return first;
-        }
+        var location = archimedeanSpiral.GetNextRectanglePosition(rectangleSize, grid);
+        var rectangle = new Rectangle(location, rectangleSize);
 
-        foreach (var candidateCenter in _spiral.Generate())
-        {
-            var candidate = RectangleFactory.CenteredAt(rectangleSize, candidateCenter);
-
-            if (candidate.IntersectsAny(_rectangles, _indent))
-                continue;
-
-            var compacted = _compactor.Compact(candidate, _center, _rectangles);
-            _rectangles.Add(compacted);
-            return compacted;
-        }
-
-        throw new InvalidOperationException(
-            "Could not place rectangle: Archimedean spiral exhausted. " +
-            "The layout is probably too dense for the given parameters.");
+        rectangles.Add(rectangle);
+        grid.Add(Rectangle.Inflate(rectangle, Indent, Indent));
+        return rectangle;
     }
 
     public CircularCloudLayouter AddRectangle(Size rectangleSize)
@@ -69,4 +45,6 @@ public sealed class CircularCloudLayouter
         PutNextRectangle(rectangleSize);
         return this;
     }
+
+    private static int EstimateCellSize(int indent) => Math.Max(32, indent * 2 + 16);
 }

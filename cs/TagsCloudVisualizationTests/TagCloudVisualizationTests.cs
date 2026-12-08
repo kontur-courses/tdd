@@ -1,6 +1,7 @@
 ﻿using FluentAssertions;
 using NUnit.Framework;
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using TagsCloudVisualization;
 
 namespace TagsCloudVisualizationTests;
@@ -8,20 +9,20 @@ namespace TagsCloudVisualizationTests;
 [TestFixture]
 public class TagsCloudVisualizationTests
 {
-    private CircularCloudLayouter _layouter;
-    private readonly Point _center = new(50, 50);
-    private readonly string _testImageDir = Path.Combine(ProjectPaths.ProjectDirectory(), "TestImages");
+    private CircularCloudLayouter layouter;
+    private readonly Point center = new(50, 50);
+    private readonly string testImageDir = GetTestImageDirectory();
 
     [OneTimeSetUp]
     public void OneTimeSetup()
     {
-        Directory.CreateDirectory(_testImageDir);
+        Directory.CreateDirectory(testImageDir);
     }
 
     [SetUp]
     public void Setup()
     {
-        _layouter = new CircularCloudLayouter(_center);
+        layouter = new CircularCloudLayouter(center);
     }
 
     [TearDown]
@@ -30,8 +31,8 @@ public class TagsCloudVisualizationTests
         if (TestContext.CurrentContext.Result.Outcome.Status == NUnit.Framework.Interfaces.TestStatus.Failed)
         {
             var testName = TestContext.CurrentContext.Test.Name;
-            var path = Path.Combine(_testImageDir, $"Failed_{testName}.png");
-            TagCloudRender.Save(_layouter, path, 200, 200);
+            var path = Path.Combine(testImageDir, $"Failed_{testName}.png");
+            TagCloudRender.Save(layouter, path, 200, 200);
             TestContext.Progress.WriteLine($"Tag cloud visualization saved to file {path}");
         }
     }
@@ -40,27 +41,20 @@ public class TagsCloudVisualizationTests
     public void PutNextRectangle_ReturnsFirstRectangleInCenter()
     {
         var size = new Size(10, 16);
-        var rect = _layouter.PutNextRectangle(size);
+        var rect = layouter.PutNextRectangle(size);
 
-        (rect.X + rect.Width / 2.0).Should().Be(_center.X);
-        (rect.Y + rect.Height / 2.0).Should().Be(_center.Y);
+        (rect.X + rect.Width / 2.0).Should().Be(center.X);
+        (rect.Y + rect.Height / 2.0).Should().Be(center.Y);
         rect.Size.Should().Be(size);
     }
 
     [Test]
     public void PutNextRectangle_WhenSecondRectangle_ReturnsRectangleNotIntersectsWithFirst()
     {
-        var rect1 = _layouter.PutNextRectangle(new Size(10, 16));
-        var rect2 = _layouter.PutNextRectangle(new Size(12, 8));
+        var rect1 = layouter.PutNextRectangle(new Size(10, 16));
+        var rect2 = layouter.PutNextRectangle(new Size(12, 8));
 
         rect1.IntersectsWith(rect2).Should().BeFalse();
-    }
-
-    [Test]
-    public void AddRectangle_ReturnsSameLayouter()
-    {
-        var layouter = _layouter.AddRectangle(new Size(10, 16));
-        layouter.Should().BeSameAs(_layouter);
     }
 
     [Test]
@@ -76,7 +70,7 @@ public class TagsCloudVisualizationTests
             new Size(2, 2),
             new Size(4, 4)
         };
-        var rectangles = sizes.Select(_layouter.PutNextRectangle).ToList();
+        var rectangles = sizes.Select(layouter.PutNextRectangle).ToList();
 
         for (var i = 0; i < rectangles.Count; i++)
             for (var j = i + 1; j < rectangles.Count; j++)
@@ -100,7 +94,7 @@ public class TagsCloudVisualizationTests
 
         foreach (var size in sizes)
         {
-            var rect = _layouter.PutNextRectangle(size);
+            var rect = layouter.PutNextRectangle(size);
             if (rects.Count == 0)
             {
                 rects.Add(rect);
@@ -130,7 +124,7 @@ public class TagsCloudVisualizationTests
 
         foreach (var size in sizes)
         {
-            var rect = _layouter.PutNextRectangle(size);
+            var rect = layouter.PutNextRectangle(size);
             rect.Size.Should().Be(size);
         }
     }
@@ -141,80 +135,181 @@ public class TagsCloudVisualizationTests
     [TestCase(10, -1)]
     public void PutNextRectangle_WhenInvalidRectangleSize_ThrowArgumentException(int width, int height)
     {
-        Action action = () => _layouter.PutNextRectangle(new Size(width, height));
+        Action action = () => layouter.PutNextRectangle(new Size(width, height));
         action.Should().Throw<ArgumentException>();
     }
 
-    [TestCase(0.0, 3.0, 0)]
-    [TestCase(0.05, 0.0, 0)]
-    [TestCase(0.05, 3.0, -1)]
-    public void CircularCloudLayouter_WhenInvalidArgs_Throws(double spiralStep, double radiusOffset, int indent)
+    [Test]
+    public void Constructor_WhenNegativeIndent_Throws()
     {
-        Action action = () => new CircularCloudLayouter(new Point(0, 0), spiralStep, radiusOffset, indent);
+        Action action = () => new CircularCloudLayouter(new Point(0, 0), indent: -1);
         action.Should().Throw<ArgumentOutOfRangeException>();
     }
 
     [Test]
-    public void RectangleFactory_CenteredAt_EvenSize_ReturnsExactlyCenteredRectangle()
+    public void Constructor_WhenCustomComponents_Works()
     {
-        var rect = RectangleFactory.CenteredAt(new Size(10, 16), new Point(50, 50));
+        var grid = new RectangleGrid(16);
+        var spiral = new ArchimedeanSpiral(center);
+        var layouter = new CircularCloudLayouter(center, indent: 0, grid, spiral);
 
-        rect.Should().Be(new Rectangle(45, 42, 10, 16));
-        (rect.X + rect.Width / 2.0).Should().Be(50);
-        (rect.Y + rect.Height / 2.0).Should().Be(50);
+        var rect = layouter.PutNextRectangle(new Size(10, 16));
+
+        (rect.X + rect.Width / 2.0).Should().Be(center.X);
+        (rect.Y + rect.Height / 2.0).Should().Be(center.Y);
+    }
+
+    [Test]
+    public void Center_And_Indent_AreExposed()
+    {
+        var layouter = new CircularCloudLayouter(new Point(10, 20), indent: 3);
+
+        layouter.Center.Should().Be(new Point(10, 20));
+        layouter.Indent.Should().Be(3);
+    }
+
+    [Test]
+    public void CloudRectangles_IsEmpty_AfterConstruction()
+    {
+        layouter.CloudRectangles.Should().BeEmpty();
+    }
+
+    [Test]
+    public void CloudRectangles_AccumulatesRectangles()
+    {
+        layouter.PutNextRectangle(new Size(10, 16));
+        layouter.PutNextRectangle(new Size(12, 8));
+        layouter.PutNextRectangle(new Size(6, 6));
+
+        layouter.CloudRectangles.Should().HaveCount(3);
+    }
+
+    [Test]
+    public void CloudRectangles_IsReadOnly()
+    {
+        layouter.PutNextRectangle(new Size(10, 16));
+
+        layouter.CloudRectangles.Should().BeAssignableTo<IReadOnlyList<Rectangle>>();
+        (layouter.CloudRectangles as List<Rectangle>).Should().BeNull();
     }
 
     [TestCase(0, 10)]
     [TestCase(10, 0)]
     [TestCase(-1, 10)]
     [TestCase(10, -1)]
-    public void RectangleFactory_EnsureValid_InvalidSize_Throws(int width, int height)
+    public void SizeExtensions_EnsureValid_InvalidSize_Throws(int width, int height)
     {
-        var act = () => RectangleFactory.EnsureValid(new Size(width, height));
-        act.Should().Throw<ArgumentException>();
+        Action action = () => new Size(width, height).EnsureValid();
+        action.Should().Throw<ArgumentException>();
     }
 
     [Test]
-    public void ArchimedSpiral_Generate_StartsAtCenter_AndRespectsMaxCandidates()
+    public void ArchimedeanSpiral_FirstCall_ReturnsCenterPosition()
     {
-        var center = new Point(100, 100);
-        var spiral = new ArchimedeanSpiral(center, spiralStep: 0.05, radiusOffset: 3.0, maxCandidates: 50);
+        var spiral = new ArchimedeanSpiral(center);
+        var grid = new RectangleGrid(32);
+        var size = new Size(10, 16);
 
-        var points = spiral.Generate().ToList();
+        var position = spiral.GetNextRectanglePosition(size, grid);
 
-        points.Should().HaveCount(50);
-        points[0].Should().Be(center);
+        var rect = new Rectangle(position, size);
+        (rect.X + rect.Width / 2.0).Should().Be(center.X);
+        (rect.Y + rect.Height / 2.0).Should().Be(center.Y);
     }
 
     [Test]
-    public void RectangleCompactor_Compact_MovesTowardCenter_WhenPathIsFree()
+    public void ArchimedeanSpiral_WhenCenterBlocked_ReturnsFreePosition()
     {
-        var compactor = new RectangleCompactor(indent: 0);
-        var placed = new[] { RectangleFactory.CenteredAt(new Size(10, 10), new Point(0, 0)) };
-        var candidate = RectangleFactory.CenteredAt(new Size(5, 5), new Point(50, 0));
+        var spiral = new ArchimedeanSpiral(center);
+        var grid = new RectangleGrid(32);
+        grid.Add(new Rectangle(center.X - 10, center.Y - 10, 20, 20));
 
-        var compacted = compactor.Compact(candidate, new Point(0, 0), placed);
+        var size = new Size(10, 10);
+        var position = spiral.GetNextRectanglePosition(size, grid);
 
-        var originalCenterX = candidate.X + candidate.Width / 2.0;
-        var compactedCenterX = compacted.X + compacted.Width / 2.0;
-        compactedCenterX.Should().BeLessThan(originalCenterX);
+        grid.IntersectsAny(new Rectangle(position, size)).Should().BeFalse();
     }
 
     [Test]
-    public void RectangleExtensions_IntersectsAny_RespectsIndent()
+    public void ArchimedeanSpiral_MultipleCalls_DoNotReturnSamePosition()
     {
-        var placed = new[] { new Rectangle(0, 0, 10, 10) };
-        var touching = new Rectangle(10, 0, 10, 10);
+        var spiral = new ArchimedeanSpiral(center);
+        var grid = new RectangleGrid(32);
+        var size = new Size(10, 10);
 
-        touching.IntersectsAny(placed, indent: 0).Should().BeFalse();
-        touching.IntersectsAny(placed, indent: 2).Should().BeTrue();
+        var first = spiral.GetNextRectanglePosition(size, grid);
+        grid.Add(new Rectangle(first, size));
+
+        var second = spiral.GetNextRectanglePosition(size, grid);
+
+        first.Should().NotBe(second);
+        grid.IntersectsAny(new Rectangle(second, size)).Should().BeFalse();
+    }
+
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void RectangleGrid_Constructor_InvalidCellSize_Throws(int cellSize)
+    {
+        Action action = () => new RectangleGrid(cellSize);
+        action.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Test]
+    public void RectangleGrid_Empty_IntersectsAny_ReturnsFalse()
+    {
+        var grid = new RectangleGrid(10);
+
+        grid.IntersectsAny(new Rectangle(0, 0, 100, 100)).Should().BeFalse();
+    }
+
+    [Test]
+    public void RectangleGrid_AddedRectangle_IsDetected()
+    {
+        var grid = new RectangleGrid(10);
+        grid.Add(new Rectangle(0, 0, 20, 20));
+
+        grid.IntersectsAny(new Rectangle(5, 5, 10, 10)).Should().BeTrue();
+    }
+
+    [Test]
+    public void RectangleGrid_TouchingRectangles_DoNotIntersect()
+    {
+        var grid = new RectangleGrid(10);
+        grid.Add(new Rectangle(0, 0, 20, 20));
+
+        grid.IntersectsAny(new Rectangle(20, 0, 10, 10)).Should().BeFalse();
+    }
+
+    [Test]
+    public void RectangleGrid_NegativeCoordinates_Detected()
+    {
+        var grid = new RectangleGrid(10);
+        grid.Add(new Rectangle(-25, -25, 10, 10));
+
+        grid.IntersectsAny(new Rectangle(-25, -25, 10, 10)).Should().BeTrue();
+        grid.IntersectsAny(new Rectangle(-15, -15, 10, 10)).Should().BeFalse();
+    }
+
+    [Test]
+    public void RectangleGrid_LargeRectangleAcrossManyCells_Detected()
+    {
+        var grid = new RectangleGrid(5);
+        grid.Add(new Rectangle(0, 0, 100, 100));
+
+        grid.IntersectsAny(new Rectangle(50, 50, 5, 5)).Should().BeTrue();
+        grid.IntersectsAny(new Rectangle(200, 200, 5, 5)).Should().BeFalse();
     }
 
     private bool IsNearbyWithNext(Rectangle newRect, Rectangle cloudRect)
     {
-        var inaccuracy = _layouter.Indent + 2;
+        var inaccuracy = layouter.Indent + 2;
         var copyNewRect = newRect;
         copyNewRect.Inflate(inaccuracy, inaccuracy);
         return copyNewRect.IntersectsWith(cloudRect);
+    }
+
+    private static string GetTestImageDirectory([CallerFilePath] string sourceFile = "")
+    {
+        return Path.Combine(Path.GetDirectoryName(sourceFile)!, "TestImages");
     }
 }

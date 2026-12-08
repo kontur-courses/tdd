@@ -7,40 +7,62 @@ using System.Threading.Tasks;
 
 namespace TagsCloudVisualization;
 
-public sealed class ArchimedeanSpiral
+public class ArchimedeanSpiral
 {
-    private const int MAX_CANDIDATES = 100_000_000;
+    private const double SEARCH_STEP_PIXELS = 2.0;
+    private const double MAX_ANGLE_STEP_RADIANS = Math.PI / 18;
 
-    private readonly Point _center;
-    private readonly double _spiralStep;
-    private readonly double _radiusOffset;
-    private readonly int _maxCandidates;
+    private readonly PointF spiralCenter;
+    private readonly Dictionary<Size, double> lastAngleBySize = new();
 
-    public ArchimedeanSpiral(
-        Point center,
-        double spiralStep,
-        double radiusOffset,
-        int maxCandidates = MAX_CANDIDATES)
+    public ArchimedeanSpiral(Point spiralCenter)
     {
-        if (maxCandidates <= 0)
-            throw new ArgumentOutOfRangeException(nameof(maxCandidates), "Max canditates must be positive");
-
-        _center = center;
-        _spiralStep = spiralStep;
-        _radiusOffset = radiusOffset;
-        _maxCandidates = maxCandidates;
+        this.spiralCenter = spiralCenter;
     }
 
-    public IEnumerable<Point> Generate()
+    public Point GetNextRectanglePosition(Size rectangleSize, RectangleGrid grid)
     {
-        var angle = 0.0;
-        for (var i = 0; i < _maxCandidates; i++)
+        rectangleSize.EnsureValid();
+
+        var angle = lastAngleBySize.GetValueOrDefault(rectangleSize);
+        var radialGrowth = GetStretchingSpeedRatio(rectangleSize);
+
+        while (true)
         {
-            var radius = _radiusOffset * angle;
-            yield return new Point(
-                _center.X + (int)(radius * Math.Cos(angle)),
-                _center.Y + (int)(radius * Math.Sin(angle)));
-            angle += _spiralStep;
+            var radial = radialGrowth * angle;
+            var spiralPoint = GetSpiralPoint(radial, angle);
+            var rectangleLeftTop = GetLeftTopRectanglePoint(spiralPoint, rectangleSize);
+
+            if (!grid.IntersectsAny(new Rectangle(rectangleLeftTop, rectangleSize)))
+            {
+                lastAngleBySize[rectangleSize] = angle;
+                return rectangleLeftTop;
+            }
+
+            angle += GetAngleStep(radial, radialGrowth);
         }
     }
+
+    private PointF GetSpiralPoint(double radial, double angle) => new(
+    (float)(spiralCenter.X + radial * Math.Cos(angle)),
+    (float)(spiralCenter.Y + radial * Math.Sin(angle)));
+
+    private static double GetStretchingSpeedRatio(Size rectangleSize)
+    {
+        var turnSpacing = Math.Min(rectangleSize.Width, rectangleSize.Height) / 8.0;
+        return turnSpacing / (2 * Math.PI);
+    }
+
+    private static double GetAngleStep(double radial, double radialGrowth)
+    {
+        var arcSpeed = Math.Sqrt(radialGrowth * radialGrowth + radial * radial);
+        return Math.Min(SEARCH_STEP_PIXELS / arcSpeed, MAX_ANGLE_STEP_RADIANS);
+    }
+
+    private static Point GetLeftTopRectanglePoint(PointF spiralPoint, Size rectangleSize) =>
+    new()
+    {
+        X = (int)Math.Round(spiralPoint.X - rectangleSize.Width / 2.0),
+        Y = (int)Math.Round(spiralPoint.Y - rectangleSize.Height / 2.0)
+    };
 }
