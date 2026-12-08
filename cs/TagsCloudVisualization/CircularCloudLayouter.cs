@@ -1,8 +1,13 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace TagsCloudVisualization;
 
-public sealed class CircularCloudLayouter
+public class CircularCloudLayouter
 {
     private readonly RectangleGrid grid;
     private readonly ArchimedeanSpiral archimedeanSpiral;
@@ -38,12 +43,6 @@ public sealed class CircularCloudLayouter
         rectangles.Add(rectangle);
         grid.Add(Rectangle.Inflate(rectangle, Indent, Indent));
         return rectangle;
-    }
-
-    public CircularCloudLayouter AddRectangle(Size rectangleSize)
-    {
-        PutNextRectangle(rectangleSize);
-        return this;
     }
 
     private static int EstimateCellSize(int indent) => Math.Max(32, indent * 2 + 16);

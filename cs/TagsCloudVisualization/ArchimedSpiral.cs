@@ -9,7 +9,7 @@ namespace TagsCloudVisualization;
 
 public class ArchimedeanSpiral
 {
-    private const double SEARCH_STEP_PIXELS = 2.0;
+    private const double SEARCH_STEP_PIXELS = 1.0;
     private const double MAX_ANGLE_STEP_RADIANS = Math.PI / 18;
 
     private readonly PointF spiralCenter;
@@ -49,7 +49,7 @@ public class ArchimedeanSpiral
 
     private static double GetStretchingSpeedRatio(Size rectangleSize)
     {
-        var turnSpacing = Math.Min(rectangleSize.Width, rectangleSize.Height) / 8.0;
+        var turnSpacing = Math.Min(rectangleSize.Width, rectangleSize.Height) / 4.0;
         return turnSpacing / (2 * Math.PI);
     }
 

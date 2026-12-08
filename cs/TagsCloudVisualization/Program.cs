@@ -10,7 +10,7 @@ public class Program
 {
     public static void Main()
     {
-        var dir = Path.Combine(ProjectPaths.ProjectDirectory(), "Images");
+        var dir = GetImageDirectory();
         Directory.CreateDirectory(dir);
         Console.WriteLine($"Saving to: {dir}");
 
@@ -21,10 +21,8 @@ public class Program
 
         TagCloudRender.Save(layouter, Path.Combine(dir, "cloud.png"), 400, 400);
     }
-}
-
-public static class ProjectPaths
-{
-    public static string ProjectDirectory([CallerFilePath] string sourceFile = "")
-        => Path.GetDirectoryName(sourceFile)!;
+    private static string GetImageDirectory([CallerFilePath] string sourceFile = "")
+    {
+        return Path.Combine(Path.GetDirectoryName(sourceFile)!, "Images");
+    }
 }
