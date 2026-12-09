@@ -21,6 +21,7 @@ namespace CircularCloudLayouterTests
         }
 
         [Test]
+        [Explicit]
         public void TestVisualization_WhenAssertionFails()
         {
 

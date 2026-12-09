@@ -1,7 +1,4 @@
-﻿
-using System;
-using System.Collections.Generic;
-using System.Drawing;
+﻿using System.Drawing;
 using TagsCloudVisualization.Models.Interfaces;
 
 namespace TagsCloudVisualization.Models
@@ -9,8 +6,8 @@ namespace TagsCloudVisualization.Models
     public class CircularCloudLayouter : ICircularCloudLayouter
     {
         private const int CellSize = 100;
-        private const double AngleStep = 0.05;
-        private const double RadiusStep = 0.1;
+        private const double AngleStep = 0.02;
+        private const double RadiusStep = 0.3;
        
         private readonly Point center;
         private readonly List<Rectangle> rectangles = new();
@@ -37,8 +34,10 @@ namespace TagsCloudVisualization.Models
                 if (IntersectsAny(candidateRectangle))
                     continue;
 
-                AddRectangle(candidateRectangle);
-                return candidateRectangle;
+                var finalRectangle = MoveTowardCenter(candidateRectangle);
+
+                AddRectangle(finalRectangle);
+                return finalRectangle;
             }
         }
 
@@ -129,6 +128,63 @@ namespace TagsCloudVisualization.Models
             return new Point(
                 (int)Math.Round(x),
                 (int)Math.Round(y));
+        }
+
+        private Rectangle MoveTowardCenter(Rectangle rectangle)
+        {
+            var currentCenter = new Point
+                (
+                rectangle.Left + rectangle.Width / 2,
+                rectangle.Top + rectangle.Height / 2
+                );
+
+            while (true)
+            {
+                var bestCenter = currentCenter;
+                var bestDistance = GetDistanceSquared(currentCenter);
+
+                for (var dx = -1; dx <= 1; dx++)
+                {
+                    for (var dy = -1; dy <= 1; dy++)
+                    {
+                        if (dx == 0 && dy == 0)
+                            continue;
+
+                        var nextCenter = new Point
+                            (
+                            currentCenter.X + dx,
+                            currentCenter.Y + dy
+                            );
+
+                        var distance = GetDistanceSquared(nextCenter);
+                        if (distance >= bestDistance)
+                            continue;
+
+                        var candidate = CreateRectangle(
+                            rectangle.Size, nextCenter);
+
+                        if (IntersectsAny(candidate))
+                            continue;
+
+                        bestCenter = nextCenter;
+                        bestDistance = distance;
+                    }
+                }
+
+                if (bestCenter == currentCenter)
+                    break;
+
+                currentCenter = bestCenter;
+            }
+
+            return CreateRectangle(rectangle.Size, currentCenter);
+        }
+        private double GetDistanceSquared(Point point)
+        {
+            var dx = (double)point.X - center.X;
+            var dy = (double)point.Y - center.Y;
+
+            return dx * dx + dy * dy;
         }
     }
 }
