@@ -219,5 +219,38 @@ namespace CircularCloudLayouterTests
 
             return rectangle;
         }
+
+        [Test]
+        public void PutNextRectangle_SearchesNearCenter_WhenSmallRectanglesFollowLargeOnes()
+        {
+            var center = Point.Empty;
+            var layouter = new CircularCloudLayouter(center);
+
+            var largeSize = new Size(200, 200);
+            var smallSize = new Size(10, 10);
+
+            var largeRectangles = new List<Rectangle>();
+            for (var i = 0; i < 3; i++)
+            {
+                largeRectangles.Add(
+                    layouter.PutNextRectangle(largeSize));
+            }
+
+            var smallRectangle = layouter.PutNextRectangle(smallSize);
+
+            var smallRectangleCenter = 
+                new Point
+                (
+                smallRectangle.Left + smallRectangle.Width / 2,
+                smallRectangle.Top + smallRectangle.Height / 2
+                );
+
+
+            var distanceFromCenter = Math.Sqrt(
+                Math.Pow(smallRectangleCenter.X - center.X, 2) +
+                Math.Pow(smallRectangleCenter.Y - center.Y, 2));
+
+            distanceFromCenter.Should().BeLessThan(150);
+        }
     }
 }

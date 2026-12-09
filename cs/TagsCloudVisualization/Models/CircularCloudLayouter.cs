@@ -7,12 +7,12 @@ namespace TagsCloudVisualization.Models
     {
         private const int CellSize = 100;
         private const double AngleStep = 0.02;
-        private const double RadiusStep = 0.3;
+        private const double RadiusStep = 0.03;
        
         private readonly Point center;
-        private readonly List<Rectangle> rectangles = new();
-        private readonly Dictionary<(int X, int Y), List<int>> rectangleMap = new();
-        private int currentStep;
+
+        private readonly RectangleSpatialIndex rectangleIndex = new();
+        private readonly List<(Size Size, int NextStep)> searchProgress = new();
 
         public CircularCloudLayouter(Point center)
         {
@@ -20,102 +20,90 @@ namespace TagsCloudVisualization.Models
         }
         public Rectangle PutNextRectangle(Size rectangleSize)
         {
-            if (rectangleSize.Width <= 0 ||
-                rectangleSize.Height <= 0)
-                throw new ArgumentOutOfRangeException();
+            ValidateRectangleSize(rectangleSize);
 
-            while(true)
+            var step = GetStartStep(rectangleSize);
+            while (true)
             {
-                var candidateCenter = GetSpiralPoint(currentStep);
-                currentStep++;
+                var candidateStep = step;
+                var candidateCenter = GetSpiralPoint(candidateStep);
+
+                step++;
 
                 var candidateRectangle = CreateRectangle(rectangleSize, candidateCenter);
 
-                if (IntersectsAny(candidateRectangle))
+                if (rectangleIndex.IntersectsAny(candidateRectangle))
                     continue;
 
-                var finalRectangle = MoveTowardCenter(candidateRectangle);
+                candidateRectangle = MoveTowardCenter(candidateRectangle);
 
-                AddRectangle(finalRectangle);
-                return finalRectangle;
+                rectangleIndex.AddRectangle(candidateRectangle);
+
+                SaveSearchProgress(rectangleSize, step);
+
+                return candidateRectangle;
             }
         }
+        private static void ValidateRectangleSize(Size size)
+        {
+            if (size.Width <= 0 || size.Height <= 0)
+            {
+                throw new ArgumentOutOfRangeException
+                    ("Rectangle width and height must be positive.");
+            }
+        }
+
+        private int GetStartStep(Size size)
+        {
+            var startStep = 0;
+
+            foreach (var progress in searchProgress)
+            {
+                var previousSizeFits =
+                    progress.Size.Width <= size.Width &&
+                    progress.Size.Height <= size.Height;
+
+                if (previousSizeFits)
+                {
+                    startStep = Math.Max(startStep, progress.NextStep);
+                }
+            }
+
+            return startStep;
+        }
+
+        private void SaveSearchProgress(Size size, int nextStep)
+        {
+            for (var i = searchProgress.Count - 1; i >= 0; i--)
+            {
+                var progress = searchProgress[i];
+
+                var existingDominatesNew =
+                    progress.Size.Width <= size.Width &&
+                    progress.Size.Height <= size.Height &&
+                    progress.NextStep >= nextStep;
+
+                if (existingDominatesNew)
+                    return;
+
+                var newDominatesExisting =
+                    size.Width <= progress.Size.Width &&
+                    size.Height <= progress.Size.Height &&
+                    nextStep >= progress.NextStep;
+
+                if (newDominatesExisting)
+                    searchProgress.RemoveAt(i);
+            }
+
+            searchProgress.Add((size, nextStep));
+        }
+
 
         private Rectangle CreateRectangle(Size size, Point rectangleCenter) => new Rectangle(
                 rectangleCenter.X - size.Width / 2,
                 rectangleCenter.Y - size.Height / 2,
                 size.Width,
                 size.Height);
-
-        private bool IntersectsAny(Rectangle rectangle)
-        {
-            var checkedRectangles = new HashSet<int>();
-
-            foreach (var cell in GetCells(rectangle))
-            {
-                if (!rectangleMap.TryGetValue(cell, out var rectangleIndices))
-                    continue;
-
-                foreach (var rectangleIndex in rectangleIndices)
-                {
-                    if (!checkedRectangles.Add(rectangleIndex))
-                        continue;
-
-                    var placedRectangle = rectangles[rectangleIndex];
-
-                    if (rectangle.IntersectsWith(placedRectangle))
-                        return true;
-                }
-            }
-
-            return false;
-        }
-
-        private void AddRectangle(Rectangle rectangle)
-        {
-            var rectangleIndex = rectangles.Count;
-            rectangles.Add(rectangle);
-
-            foreach (var cell in GetCells(rectangle))
-            {
-                if (!rectangleMap.TryGetValue(cell, out var rectangleIndices))
-                {
-                    rectangleIndices = new List<int>();
-                    rectangleMap.Add(cell, rectangleIndices);
-                }
-
-                rectangleIndices.Add(rectangleIndex);
-            }
-        }
-
-        private IEnumerable<(int X, int Y)> GetCells(Rectangle rectangle)
-        {
-            var leftCell = GetCellIndex(rectangle.Left);
-            var rightCell = GetCellIndex(
-                (long)rectangle.X + rectangle.Width - 1);
-
-            var topCell = GetCellIndex(rectangle.Top);
-            var bottomCell = GetCellIndex(
-                (long)rectangle.Y + rectangle.Height - 1);
-
-            for (var x = leftCell; x <= rightCell; x++)
-            {
-                for (var y = topCell; y <= bottomCell; y++)
-                {
-                    yield return (x, y);
-                }
-            }
-        }
-
-        private static int GetCellIndex(long coordinate)
-        {
-            var cellIndex = coordinate / CellSize;
-
-            if (coordinate % CellSize < 0)
-                cellIndex--;
-
-            return (int)cellIndex;
-        }
 
         private Point GetSpiralPoint(int step)
         {
@@ -163,7 +151,7 @@ namespace TagsCloudVisualization.Models
                         var candidate = CreateRectangle(
                             rectangle.Size, nextCenter);
 
-                        if (IntersectsAny(candidate))
+                        if (rectangleIndex.IntersectsAny(candidate))
                             continue;
 
                         bestCenter = nextCenter;
