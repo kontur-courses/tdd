@@ -3,6 +3,7 @@ using NUnit.Framework.Interfaces;
 using System.Drawing;
 using TagsCloudVisualization.Models;
 using CircularCloudLayouterTests;
+using System.Linq;
 namespace CircularCloudLayouterTests
 {
     [TestFixture]
@@ -111,19 +112,30 @@ namespace CircularCloudLayouterTests
             }
         }
 
-        [Test]
-        public void PutNextRectangle_CreatesDenseCloud_WhenManyEqualRectanglesPlaced()
+        private static IEnumerable<TestCaseData> GiveTestCaseForDensityTest()
         {
-            var sizes = Enumerable.Repeat(new Size(40, 40), 20);
+            for (var i = 2; i < 10; i++) //10 не беру, слишком мало для такого строгого теста
+            {
+                var rectangleCount = 10 * i;
+
+                var sizes = Enumerable
+                    .Repeat(new Size(40, 40), rectangleCount)
+                    .ToArray();
+
+                yield return new TestCaseData(sizes)
+                    .SetName($"DensityTest_{rectangleCount}_Rectangles");
+            }
+        }
+
+        [TestCaseSource(nameof(GiveTestCaseForDensityTest))]
+        public void PutNextRectangle_CreatesDenseCloud_WhenManyEqualRectanglesPlaced(Size[] sizes)
+        {
             var rectangles = new List<Rectangle>();
 
             foreach (var size in sizes)
                 rectangles.Add(PutNextRectangle(size));
 
-            var bounds = rectangles[0];
-
-            foreach (var rectangle in rectangles.Skip(1))
-                bounds = Rectangle.Union(bounds, rectangle);
+            var bounds = rectangles.Aggregate(Rectangle.Union);
 
             var totalArea = rectangles.Sum(rectangle =>
                 (long)rectangle.Width * rectangle.Height);
@@ -132,7 +144,7 @@ namespace CircularCloudLayouterTests
 
             var density = (double)totalArea / boundsArea;
 
-            density.Should().BeGreaterThan(0.25);
+            density.Should().BeGreaterOrEqualTo(0.8);
         }
 
         [Test]
