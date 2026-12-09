@@ -25,29 +25,85 @@ namespace TagsCloudVisualization.Models
         public static void Save(List<Rectangle> rectangles,Point center,
                                 string filePath)
         {
-            if (rectangles.Count() == 0)
-                throw new ArgumentException("Empty rectangles colection");
-            if (rectangles == null)
-                throw new NullReferenceException("Null rectangles collection");
+            ValidateArguments(rectangles, filePath);
 
+            var bounds = CalculateBounds(rectangles, center);
 
-            var minX = Math.Min(center.X, rectangles.Min(r => r.Left));
-            var minY = Math.Min(center.Y, rectangles.Min(r => r.Top));
-            var maxX = Math.Max(center.X, rectangles.Max(r => r.Right));
-            var maxY = Math.Max(center.Y, rectangles.Max(r => r.Bottom));
-
-            var imageWidth = maxX - minX + Margin * 2;
-            var imageHeight = maxY - minY + Margin * 2;
-
-            var imageInfo = new SKImageInfo(imageWidth, imageHeight);
+            var imageInfo = CreateImageInfo(bounds);
 
             using var surface = SKSurface.Create(imageInfo);
 
             var canvas = surface.Canvas;
 
-            canvas.Clear();
+            canvas.Clear(SKColors.White);
 
-            using var strokePaint = new SKPaint //рисовалка прямоугольников
+            DrawRectangles(canvas, rectangles, bounds);
+            DrawCenter(canvas, center, bounds);
+
+            SaveImage(surface, filePath);
+        }
+
+        private static void ValidateArguments(List<Rectangle> rectangles, string filePath)
+        {
+            if (rectangles == null)
+                throw new NullReferenceException("Null rectangles collection");
+
+            if (rectangles.Count() == 0)
+                throw new ArgumentException("Empty rectangles collection");
+
+            if (string.IsNullOrWhiteSpace(filePath))
+                throw new ArgumentException("File path cant be empty");
+
+            foreach (var rectangle in rectangles)
+            {
+                if (rectangle.Width <= 0 || rectangle.Height <= 0)
+                    throw new ArgumentException("Rectangles must have positive dimensions");
+            }
+        }
+
+        private static (long MinX,long MinY, long MaxX,long MaxY) 
+            CalculateBounds(
+               List<Rectangle> rectangles,Point center)
+        {
+            long minX = center.X;
+            long minY = center.Y;
+            long maxX = center.X;
+            long maxY = center.Y;
+
+            foreach (var rectangle in rectangles)
+            {
+                minX = Math.Min(minX, rectangle.X);
+                minY = Math.Min(minY, rectangle.Y);
+
+                maxX = Math.Max(maxX, (long)rectangle.X + rectangle.Width);
+                maxY = Math.Max(maxY, (long)rectangle.Y + rectangle.Height);
+            }
+
+            return (minX, minY, maxX, maxY);
+        }
+
+        private static SKImageInfo CreateImageInfo(
+            (long MinX, long MinY, long MaxX, long MaxY) bounds)
+        {
+            var width = checked(
+                (int)(bounds.MaxX - bounds.MinX + Margin * 2L));
+
+            var height = checked(
+                (int)(bounds.MaxY - bounds.MinY + Margin * 2L));
+
+            return new SKImageInfo(width, height);
+        }
+
+        private static void DrawRectangles(SKCanvas canvas, List<Rectangle> rectangles,
+            (long MinX, long MinY, long MaxX, long MaxY) bounds)
+        {
+            using var fillPaint = new SKPaint
+            {
+                IsAntialias = true,
+                Style = SKPaintStyle.Fill
+            };
+
+            using var strokePaint = new SKPaint
             {
                 Color = SKColors.DarkSlateGray,
                 IsAntialias = true,
@@ -55,33 +111,38 @@ namespace TagsCloudVisualization.Models
                 StrokeWidth = 1
             };
 
-            using var fillPaint = new SKPaint //рисовалка внутренностей прямоугольников
-            {
-                IsAntialias = true,
-                Style = SKPaintStyle.Fill
-            };
-
-            for ( var i = 0; i < rectangles.Count;i++ )
+            for (var i = 0; i < rectangles.Count; i++)
             {
                 var rectangle = rectangles[i];
 
-                var left = (float)((long)rectangle.X - minX + Margin);
-                var top = (float)((long)rectangle.Y - minY + Margin);
+                var left = (float)(rectangle.X - bounds.MinX + Margin);
 
-                var drawingRectangle = new SKRect(
-                    left,
-                    top,
+                var top = (float)(rectangle.Y - bounds.MinY + Margin);
+
+                var drawingRectangle = new SKRect
+                    (
+                    left, top,
                     left + rectangle.Width,
-                    top + rectangle.Height);
+                    top + rectangle.Height
+                    );
 
                 fillPaint.Color = Colors[i % Colors.Length];
 
                 canvas.DrawRect(drawingRectangle, fillPaint);
                 canvas.DrawRect(drawingRectangle, strokePaint);
             }
+        }
 
-            var centerX = (float)((long)center.X - minX + Margin);
-            var centerY = (float)((long)center.Y - minY + Margin);
+        private static void DrawCenter(
+            SKCanvas canvas,
+            Point center,
+            (long MinX, long MinY, long MaxX, long MaxY) bounds)
+        {
+            var centerX = (float)(
+                center.X - bounds.MinX + Margin);
+
+            var centerY = (float)(
+                center.Y - bounds.MinY + Margin);
 
             using var centerPaint = new SKPaint
             {
@@ -100,15 +161,14 @@ namespace TagsCloudVisualization.Models
                 centerX, centerY - 7,
                 centerX, centerY + 7,
                 centerPaint);
+        }
 
+        private static void SaveImage(SKSurface surface, string filePath)
+        {
             using var image = surface.Snapshot();
 
-            using var encodedImage = image.Encode(
-                SKEncodedImageFormat.Png,
-                100);
-
-            if (encodedImage == null)
-                throw new InvalidOperationException("Could not encode image as PNG.");
+            using var encodedImage = 
+                image.Encode(SKEncodedImageFormat.Png,100);
 
             var fullPath = Path.GetFullPath(filePath);
             var directory = Path.GetDirectoryName(fullPath);
@@ -122,3 +182,4 @@ namespace TagsCloudVisualization.Models
         }
     }
 }
+

@@ -179,6 +179,7 @@ namespace TagsCloudVisualization.Models
 
             return CreateRectangle(rectangle.Size, currentCenter);
         }
+
         private double GetDistanceSquared(Point point)
         {
             var dx = (double)point.X - center.X;

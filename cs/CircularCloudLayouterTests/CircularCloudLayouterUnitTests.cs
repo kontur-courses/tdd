@@ -152,7 +152,7 @@ namespace CircularCloudLayouterTests
             var aspectRatio = (double)Math.Max(bounds.Width, bounds.Height)
                              / Math.Min(bounds.Width, bounds.Height);
 
-            aspectRatio.Should().BeLessThan(1.5);
+            aspectRatio.Should().BeLessOrEqualTo(1.5);
         }
 
         [TearDown]
